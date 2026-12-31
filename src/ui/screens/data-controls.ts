@@ -4,6 +4,7 @@ import { byId } from '../dom';
 import { html } from '../html';
 import { loadState } from '../../data/load';
 import { Persist } from '../../data/persist-bridge';
+import { prefs } from '../../data/prefs';
 import { StoreDB } from '../../data/store';
 import { hasLabData, runAutoBackup } from '../backup-run';
 import { autoBackupKind } from '../backup-status';
@@ -26,10 +27,17 @@ export function openPrivacyModal() {
         <p>
           <strong>Where:</strong> ${
             onComputer
-              ? 'in the app’s own folder on this computer. Nothing goes online.'
+              ? 'in the app’s own folder on this computer. Your lab never goes online.'
               : 'in the storage Claude provides for this app. Unit and alert preferences stay in this browser.'
           }
         </p>
+        ${
+          onComputer &&
+          html`<p>
+            <strong>Going online:</strong> only to ask GitHub for the newest version number, and only if you allow it in
+            Settings or press Check now. ${prefs().updates === 'on' ? 'This is on: once a day.' : 'This is off.'}
+          </p>`
+        }
         <p>
           <strong>Who can see it:</strong> ${
             onComputer

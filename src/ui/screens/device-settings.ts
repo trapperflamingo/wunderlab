@@ -11,7 +11,10 @@ import {
   type TextSize,
   type DevicePrefs,
 } from '../../data/prefs';
+import { Persist } from '../../data/persist-bridge';
 import { CARD_LABELS } from '../dashboard-cards';
+import { projectLink } from '../components/project-link';
+import { versionWaiting } from '../updates';
 import { flag, html, type SafeHtml } from '../html';
 import { svg } from '../icons';
 import { TODAY_BUTTON_INFO } from '../today-buttons';
@@ -166,6 +169,39 @@ const cardsBlock = (p: DevicePrefs): SafeHtml =>
     </ul>
   </div>`;
 
+function updatesBlock(p: DevicePrefs): SafeHtml | null {
+  if (!Persist?.newestVersion) return null;
+  const on = p.updates === 'on';
+  const newer = versionWaiting();
+  const choice = (val: string, label: string, chosen: boolean) =>
+    html`<button
+      type="button"
+      class="seg-btn${chosen ? ' on' : ''}"
+      data-action="updates-set"
+      data-val="${val}"
+      aria-pressed="${chosen ? 'true' : 'false'}"
+    >
+      ${label}
+    </button>`;
+  return html`<div class="set-block" id="set-updates">
+    <div class="field-label">Check for new versions</div>
+    <div class="row u-gap-8 u-wrap">
+      <div class="seg" role="group" aria-label="Check for new versions">
+        ${choice('on', 'Once a day', on)} ${choice('off', 'Off', !on)}
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" data-action="updates-check">Check now</button>
+    </div>
+    <p class="set-explain">
+      ${newer ? 'Version ' + newer + ' is out. You have ' + __APP_VERSION__ + '.' : 'You have version ' + __APP_VERSION__ + '.'}
+      ${newer && projectLink('/releases/latest', "See what's new", 'btn-secondary')}
+    </p>
+    <p class="set-explain">
+      The app asks GitHub for the newest version number and sends nothing from your lab. GitHub sees this computer's
+      internet address.
+    </p>
+  </div>`;
+}
+
 export function deviceSettingsHtml(): SafeHtml {
   const p = prefs();
   return html`<section class="card card-pad set-card" id="set-device">
@@ -176,7 +212,7 @@ export function deviceSettingsHtml(): SafeHtml {
       </div>
     </div>
 
-    ${startBlock(p)} ${textSizeBlock(p)} ${unitsBlock(p)} ${todayButtonsBlock(p)} ${cardsBlock(p)}
+    ${startBlock(p)} ${textSizeBlock(p)} ${unitsBlock(p)} ${todayButtonsBlock(p)} ${cardsBlock(p)} ${updatesBlock(p)}
 
     <div class="set-foot">
       <button type="button" class="btn btn-ghost btn-sm" data-action="pref-reset">Reset this device</button>

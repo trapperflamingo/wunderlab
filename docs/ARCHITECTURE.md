@@ -197,6 +197,22 @@ photos themselves.
 - **Closing** (`closing.rs`): the window is told, finishes its writes and closes
   the app. No answer within 4 seconds, or a second click later, closes it.
 
+## New versions
+
+The desktop app never goes online by itself unless the person allowed it. It
+asks once (`ui/updates.ts`, `screens/update-question.ts`), when the lab holds
+something and no window is open; closing the question means no. The answer is
+`updates` in the device preferences, and survives "Reset this device".
+
+`src-tauri/src/updates.rs` makes the check: it asks github.com where
+`releases/latest` leads and reads the version from that address. It sends only
+that question, and downloads nothing. At most once a day, plus "Check now". An
+automatic check that fails is silent and tried again within the hour. The web
+version has no such check (`Persist.newestVersion` is missing there).
+
+Releases are built by `.github/workflows/release.yml`; see
+[RELEASING.md](RELEASING.md).
+
 ## Problem log
 
 What goes wrong is noted on the device, to help find bugs. It is not synced,

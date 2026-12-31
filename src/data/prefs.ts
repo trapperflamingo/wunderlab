@@ -37,6 +37,9 @@ export const MAX_TODAY_BUTTONS = 6;
 export const TEXT_SIZES = [100, 125, 150, 200] as const;
 export type TextSize = (typeof TEXT_SIZES)[number];
 
+const UPDATE_CHOICES = ['ask', 'on', 'off'] as const;
+type UpdateChoice = (typeof UPDATE_CHOICES)[number];
+
 export interface DevicePrefs {
   /** Screen the app opens on. 'auto': Today on a phone, Analytics on a computer. */
   startView: StartView;
@@ -53,6 +56,8 @@ export interface DevicePrefs {
   textSize: TextSize;
   /** The side rail is kept slim on a wide screen. */
   railCollapsed: boolean;
+  /** Whether the desktop app may look for new versions; 'ask' until it has asked. */
+  updates: UpdateChoice;
 }
 
 const MAX_BOX_UNITS = 200;
@@ -105,6 +110,7 @@ function defaultPrefs(): DevicePrefs {
     boxUnits: {},
     textSize: 100,
     railCollapsed: false,
+    updates: 'ask',
   };
 }
 
@@ -146,6 +152,7 @@ export function cleanPrefs(raw: unknown): DevicePrefs {
     boxUnits: cleanBoxUnits(r.boxUnits),
     textSize: TEXT_SIZES.includes(r.textSize) ? r.textSize : 100,
     railCollapsed: r.railCollapsed === true,
+    updates: oneOf(r.updates, UPDATE_CHOICES, d.updates),
   };
 }
 
@@ -214,10 +221,12 @@ export function setPrefs(change: (p: DevicePrefs) => void): DevicePrefs {
   return current;
 }
 
+/** Back to how the app comes, except for the answer about going online: that was not about looks. */
 export function resetPrefs(): DevicePrefs {
+  const { updates } = prefs();
   safeStorage.remove(PREFS_KEY);
   current = null;
-  return prefs();
+  return updates === 'ask' ? prefs() : setPrefs((p) => (p.updates = updates));
 }
 
 /** Read again from storage: at start-up once saved values have loaded, and in tests. */

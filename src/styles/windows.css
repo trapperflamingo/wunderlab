@@ -379,6 +379,7 @@ td.sp-all {
   cursor: pointer;
 }
 .toast-undo {
+  text-decoration: none;
   border: 1px solid currentColor;
   padding: 4px 10px;
   font-size: var(--fs-label);

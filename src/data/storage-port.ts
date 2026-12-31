@@ -91,6 +91,8 @@ export interface StoragePort {
   };
   /** Opens a page of the project in the browser. Without this a plain link does it. */
   openProject?(link: string): Promise<void>;
+  /** Asks GitHub for the newest released version, such as '0.2.0'; null while there is none (desktop app). */
+  newestVersion?(): Promise<string | null>;
   /** Wi-Fi sync with paired devices (desktop app). */
   sync?: SyncControls;
 }

@@ -28,12 +28,13 @@ base64 = "0.23"
 local-ip-address = "0.6"
 tauri-plugin-single-instance = "2"
 tokio = { version = "1", default-features = false, features = ["net", "time", "sync", "rt", "macros", "signal"] }
-hyper = { version = "1", default-features = false, features = ["http1", "server"] }
+hyper = { version = "1", default-features = false, features = ["http1", "server", "client"] }
 hyper-util = { version = "0.1", default-features = false, features = ["tokio"] }
 http-body-util = "0.1"
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std"] }
 tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs"] }
 rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "crypto"] }
+rustls-native-certs = "0.8"
 qrcodegen = "1"
 bytes = "1"
 

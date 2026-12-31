@@ -5,6 +5,7 @@
 // - the clock stops while the pointer or the keyboard is on the message.
 // #toast-root is a polite live region, so a screen reader says the message
 // without focus moving.
+import { PROJECT_PAGE } from '../core/constants';
 import { byId } from './dom';
 
 export interface Message {
@@ -13,6 +14,8 @@ export interface Message {
   undo?: () => void;
   /** Offers to report it: something failed that should not have. */
   report?: boolean;
+  /** Offers to open a page of the project. */
+  page?: { text: string; path: string };
 }
 
 const PLAIN_MS = 5000;
@@ -30,7 +33,7 @@ let hideTimer: ReturnType<typeof setTimeout> | undefined;
 /** After this a waiting notice is old news. */
 const STALE_MS = 60000;
 
-const matters = (m: Message) => !!m.undo || !!m.report || m.kind === 'error';
+const matters = (m: Message) => !!m.undo || !!m.report || !!m.page || m.kind === 'error';
 
 export function showMessage(msg: Message): void {
   clearTimeout(nextTimer);
@@ -92,6 +95,16 @@ function draw(msg: Message): void {
     const b = button('toast-undo', 'Report a problem', 'Report', remove);
     b.dataset.action = 'report-problem';
     el.append(b);
+  }
+  if (msg.page) {
+    const a = document.createElement('a');
+    a.className = 'toast-undo';
+    a.href = PROJECT_PAGE + msg.page.path;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = msg.page.text;
+    a.dataset.action = 'open-project';
+    el.append(a);
   }
   if (matters(msg)) el.append(button('toast-close', 'Close message', '×', finish));
   byId('toast-root').append(el);

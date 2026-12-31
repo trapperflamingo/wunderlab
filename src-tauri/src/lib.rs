@@ -8,6 +8,7 @@ mod listen;
 mod problems;
 mod store;
 mod sync;
+mod updates;
 
 use serde_json::{json, Value};
 use std::path::PathBuf;
@@ -226,6 +227,7 @@ pub fn run() {
             sync::sync_stop,
             sync::sync_new_code,
             sync::sync_remove_device,
+            updates::newest_version,
         ])
         .build(tauri::generate_context!())
         .expect("error while starting WunderLab")

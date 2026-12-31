@@ -24,6 +24,7 @@ import './ui/events/device-settings';
 import './ui/events/export';
 import './ui/events/import';
 import './ui/events/report-problem';
+import './ui/events/updates';
 import { resetChanged } from './data/changes';
 import { loadState } from './data/load';
 import { Persist } from './data/persist-bridge';
@@ -40,6 +41,7 @@ import { showNotice } from './ui/messages';
 import { formIsFilled, startFormHelp } from './ui/form-help';
 import { drawRail, startRail } from './ui/rail';
 import { renderView } from './ui/render';
+import { startUpdateClock } from './ui/updates';
 import { view } from './ui/view';
 
 watchErrors();
@@ -99,6 +101,7 @@ async function boot() {
   startAutoBackupClock();
   void mentionCrash();
   openDamagedModal();
+  startUpdateClock();
   // Trim old deleted items and stock history a little after start-up.
   if (StoreDB.mode === 'device')
     setTimeout(async () => {

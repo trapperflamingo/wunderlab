@@ -226,6 +226,7 @@ export function createDesktopStorage(): StoragePort | null {
     },
     problems,
     openProject: (url) => invoke('open_project', { url }),
+    newestVersion: () => invoke<string | null>('newest_version'),
     sync,
   };
 }

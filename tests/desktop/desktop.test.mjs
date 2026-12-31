@@ -79,6 +79,10 @@ try {
     assert.match(await text(d, '#app-view'), /Set up/);
     await shot(d, '1-empty');
   });
+  await check('an empty lab is not asked about new versions', async () => {
+    await sleep(3000);
+    assert.equal(await text(d, '#modal-root'), '');
+  });
   await check('demo data loads and photos display', async () => {
     await click(d, '[data-action=load-demo]');
     await click(d, '[data-action=confirm-ok]');
@@ -152,6 +156,21 @@ try {
   await check('data is still there after restarting', async () => {
     assert.equal(await text(d, '#nav-active-batches'), '7');
     assert.equal(await text(d, '#nav-photos-count'), '4');
+  });
+  await check('asks once whether it may check for new versions, and closing that means no', async () => {
+    await d.wait(async () => /Check for new versions/.test(await text(d, '#modal-root .modal-title')), 6000);
+    await shot(d, '3c-update-question');
+    await click(d, '#modal-root [data-action=close-modal]');
+    const before = await text(d, '#app-view .page-title');
+    await click(d, '#sidebar-nav [data-view=settings]');
+    assert.equal(await text(d, '#set-updates [aria-pressed=true]').then((s) => s.trim()), 'Off');
+    // Really asks GitHub. A machine without internet gets a plain message instead.
+    await click(d, '[data-action=updates-check]');
+    await d.wait(async () => /newest version|is out|Could not ask GitHub/.test(await text(d, '#toast-root')), 25000);
+    await js(d, "document.getElementById('set-updates').scrollIntoView({ block: 'center' })");
+    await shot(d, '3d-update-setting');
+    assert.match(before, /Inventory/);
+    await click(d, '#sidebar-nav [data-view=inventory]');
   });
   await check('the app opens on the chosen screen after restarting', async () => {
     assert.match(await text(d, '#app-view .page-title'), /Inventory/);

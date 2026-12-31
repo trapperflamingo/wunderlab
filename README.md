@@ -15,6 +15,17 @@ notes. Log in the lab, review and analyze at your desk.
 **Status:** early (0.1.0). The desktop app runs on Linux. Mac, Windows and
 iPhone versions are planned but not built yet. Keep backups.
 
+## Get it
+
+Download the newest version from
+[Releases](https://github.com/trapperflamingo/wunderlab/releases). On Arch,
+CachyOS and most others take the `.AppImage`, make it executable and open it; on
+Ubuntu, Debian and Mint the `.deb`; on Fedora and openSUSE the `.rpm`. If none is
+listed yet, run it from source.
+
+The app can check once a day whether a newer version is out. It asks you first,
+and sends nothing from your lab.
+
 ## Run it from source
 
 You need Node.js 22 or newer, Rust, and

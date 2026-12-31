@@ -35,6 +35,7 @@ beforeAll(async () => {
   await import('../../src/ui/events/export');
   await import('../../src/ui/events/import');
   await import('../../src/ui/events/report-problem');
+  await import('../../src/ui/events/updates');
 });
 
 describe('action table', () => {

@@ -190,7 +190,7 @@ pub async fn problem_steps(state: tauri::State<'_, AppState>, steps: Vec<String>
 }
 
 /// The project's page, as in src/core/constants.ts.
-const PROJECT_PAGE: &str = "https://github.com/trapperflamingo/wunderlab";
+pub const PROJECT_PAGE: &str = "https://github.com/trapperflamingo/wunderlab";
 
 fn is_project_page(url: &str) -> bool {
     let Some(rest) = url.strip_prefix(PROJECT_PAGE) else { return false };
