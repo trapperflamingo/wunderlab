@@ -67,6 +67,7 @@ export function openMoreSheet(): void {
           act('open-labs', 'git-branch', 'Labs & sharing', ' shared-only'),
           act('open-privacy', 'shield', 'About your data'),
           act('report-problem', 'alert', 'Report a problem'),
+          act('open-about', 'sprout', 'About WunderLab'),
         ])}
         <div class="menu-group">${act('clear-all', 'trash', 'Delete lab data', ' danger')}</div>
       </div>`,

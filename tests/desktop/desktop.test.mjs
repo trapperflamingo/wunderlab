@@ -205,6 +205,17 @@ try {
     assert.equal(code, 0);
     assert.equal(await text(d, '#nav-photos-count'), '4', 'the first window carries on');
   });
+  await check('a link to the source code leaves the app where it is', async () => {
+    await click(d, '#sidebar-nav [data-action=open-about], .sidebar [data-action=open-about]');
+    assert.match(await text(d, '#modal-root'), /Version \d/);
+    const before = await d.getCurrentUrl();
+    await click(d, '[data-action=open-project]');
+    await sleep(1500);
+    assert.equal(await d.getCurrentUrl(), before);
+    assert.match(await text(d, '#modal-root'), /Get the source code/);
+    assert.ok(!/not the project/.test(await text(d, '#toast-root')));
+    await click(d, '#modal-root [data-action=close-modal]');
+  });
   await check('batch log works', async () => {
     await click(d, '#sidebar-nav [data-action=log-open]');
     await click(d, '.log-row');

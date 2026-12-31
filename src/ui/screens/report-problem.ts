@@ -1,5 +1,4 @@
 // The "Report a problem" window: shows the whole report, to copy, save or clear.
-import { PROJECT_PAGE } from '../../core/constants';
 import type { LogEntry } from '../../core/problems';
 import { readProblemLog } from '../../data/problem-log';
 import { modalHead } from '../components/form-parts';
@@ -60,12 +59,9 @@ export async function openReportModal(): Promise<void> {
           <button type="button" class="btn btn-secondary btn-sm" data-action="report-save">
             ${svg('download', 'sm')} Save as a file
           </button>
-          ${
-            PROJECT_PAGE &&
-            html`<button type="button" class="btn btn-secondary btn-sm" data-action="report-github">
-              Open a report on GitHub
-            </button>`
-          }
+          <button type="button" class="btn btn-secondary btn-sm" data-action="report-github">
+            Open a report on GitHub
+          </button>
           ${
             entries.length > 0 &&
             html`<button type="button" class="btn btn-secondary btn-sm" data-action="report-clear">

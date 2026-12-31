@@ -219,7 +219,7 @@ pub fn run() {
             problems::problem_add,
             problems::problem_clear,
             problems::problem_steps,
-            problems::open_issue,
+            problems::open_project,
             sync::sync_status,
             sync::sync_start,
             sync::sync_stop,

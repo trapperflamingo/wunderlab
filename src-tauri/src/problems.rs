@@ -189,11 +189,20 @@ pub async fn problem_steps(state: tauri::State<'_, AppState>, steps: Vec<String>
     Ok(())
 }
 
-/// Opens a new bug report on the project's own page, and nothing else.
+/// The project's page, as in src/core/constants.ts.
+const PROJECT_PAGE: &str = "https://github.com/trapperflamingo/wunderlab";
+
+fn is_project_page(url: &str) -> bool {
+    let Some(rest) = url.strip_prefix(PROJECT_PAGE) else { return false };
+    let path = rest.split('?').next().unwrap_or("").to_ascii_lowercase();
+    (rest.is_empty() || rest.starts_with('/')) && !path.contains("..") && !path.contains("%2e") && !path.contains('\\')
+}
+
+/// Opens a page of the project in the browser, and nothing else.
 #[tauri::command]
-pub async fn open_issue(app: tauri::AppHandle, url: String) -> Result<(), String> {
+pub async fn open_project(app: tauri::AppHandle, url: String) -> Result<(), String> {
     use tauri_plugin_opener::OpenerExt;
-    if !url.starts_with("https://github.com/trapperflamingo/wunderlab/issues/new?") {
+    if !is_project_page(&url) {
         return Err("not the project's page".into());
     }
     app.opener().open_url(url, None::<&str>).map_err(err)
@@ -229,6 +238,19 @@ mod tests {
         assert!(!begin(&dir, Some("boot-2".into())));
         assert_eq!(log(&dir).len(), 1);
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn only_the_projects_pages_can_be_opened() {
+        for ok in ["", "/", "/issues/new?labels=bug&body=a..b", "/blob/main/LICENSE"] {
+            assert!(is_project_page(&format!("{PROJECT_PAGE}{ok}")), "{ok}");
+        }
+        for bad in ["-evil", ".evil.example/", "/../../other/repo", "/%2e%2e/%2E%2E/other", "@evil.example"] {
+            assert!(!is_project_page(&format!("{PROJECT_PAGE}{bad}")), "{bad}");
+        }
+        assert!(!is_project_page("file:///etc/passwd") && !is_project_page("http://github.com/trapperflamingo/wunderlab"));
+        // The same address in the app itself.
+        assert!(include_str!("../../src/core/constants.ts").contains(&format!("'{PROJECT_PAGE}'")));
     }
 
     #[test]

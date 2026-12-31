@@ -20,6 +20,7 @@ import { closeModal, showConfirm, showToast } from '../feedback';
 import { currentLab } from '../../data/lab-access';
 import { stopAt } from '../form-help';
 import { renderView } from '../render';
+import { openAboutModal } from '../screens/about';
 import { deleteLabData, openDeleteModal, openPrivacyModal } from '../screens/data-controls';
 import { openTaskModal } from '../screens/tasks';
 import { openTrashModal, restoreFromTrash } from '../screens/trash';
@@ -62,6 +63,12 @@ onActions('click', {
   },
   'lab-switch': async (el, ev, action) => {
     await switchLab(el.getAttribute('data-lab'));
+  },
+  'open-about': openAboutModal,
+  'open-project': async (el, ev) => {
+    if (!Persist?.openProject) return; // the link itself opens the page
+    ev.preventDefault();
+    await Persist.openProject(el.getAttribute('href') || '');
   },
   'open-privacy': async (el, ev, action) => {
     openPrivacyModal();

@@ -69,5 +69,8 @@ export function contamName(raw: string | null | undefined): string {
   return known || t.charAt(0).toUpperCase() + t.slice(1);
 }
 
-/** The project's public page. Empty until there is one, which hides the button that opens it. */
-export const PROJECT_PAGE: string = '';
+/**
+ * The project's public page, with this app's source code. If you share your own
+ * version, put its address here and in src-tauri/src/problems.rs.
+ */
+export const PROJECT_PAGE = 'https://github.com/trapperflamingo/wunderlab';

@@ -88,9 +88,9 @@ export interface StoragePort {
     clear(): Promise<void>;
     /** The last buttons pressed, for when the app stops without warning. */
     steps(names: string[]): Promise<void>;
-    /** Opens a new bug report on the project's page in the browser. */
-    openIssue(link: string): Promise<void>;
   };
+  /** Opens a page of the project in the browser. Without this a plain link does it. */
+  openProject?(link: string): Promise<void>;
   /** Wi-Fi sync with paired devices (desktop app). */
   sync?: SyncControls;
 }

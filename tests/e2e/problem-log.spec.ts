@@ -83,3 +83,30 @@ test('many errors at once give one message; the report can be copied and saved o
   await phone.locator('[data-action=report-copy]').click();
   await expect(phone.locator('.toast')).toContainText('Report copied');
 });
+
+test('About gives the version, license and source; a report opens filled in on GitHub', async ({
+  browser,
+  baseURL,
+}) => {
+  const host = new FakeHost();
+  host.load(legacy);
+  const desk = await host.open(browser, baseURL!, { id: 'u_owner' });
+  await desk.context().route('https://github.com/**', (r) => r.fulfill({ body: 'GitHub' }));
+  await expect.poll(() => records(host, 'batches').length).toBe(10);
+  await desk.locator('.sidebar [data-action=open-about]').click();
+  await expect(desk.locator('#modal-root')).toContainText(/Version \d+\.\d+\.\d+/);
+  await expect(desk.locator('#modal-root')).toContainText('GNU Affero General Public License');
+  const opened = async (name: string) => {
+    const [page] = await Promise.all([desk.context().waitForEvent('page'), desk.getByText(name).click()]);
+    await page.waitForLoadState();
+    return new URL(page.url());
+  };
+  expect((await opened('Get the source code')).href).toBe('https://github.com/trapperflamingo/wunderlab');
+  expect((await opened('Read the license')).pathname).toBe('/trapperflamingo/wunderlab/blob/main/LICENSE');
+  await desk.keyboard.press('Escape');
+  await desk.locator('.sidebar [data-action=report-problem]').click();
+  await desk.locator('#rp-note').fill('Adding a jar & lid');
+  const issue = await opened('Open a report on GitHub');
+  expect(issue.pathname).toBe('/trapperflamingo/wunderlab/issues/new');
+  expect(issue.searchParams.get('body')).toContain('Adding a jar & lid');
+});

@@ -76,7 +76,6 @@ const problems: StoragePort['problems'] = {
   add: (entry) => invoke('problem_add', { entry }),
   clear: () => invoke('problem_clear'),
   steps: (steps) => invoke('problem_steps', { steps }),
-  openIssue: (url) => invoke('open_issue', { url }),
 };
 
 export function createDesktopStorage(): StoragePort | null {
@@ -226,6 +225,7 @@ export function createDesktopStorage(): StoragePort | null {
       if (ok) sendNotification({ title, body });
     },
     problems,
+    openProject: (url) => invoke('open_project', { url }),
     sync,
   };
 }

@@ -19,6 +19,12 @@ const ALLOWED = [
   'Vice City',
   'Cloud Drive',
   'Without Wi',
+  'About Wunder',
+  'About WunderLab',
+  'Trapper Flamingo',
+  'Affero General Public',
+  'Affero General Public License',
+  'General Public',
 ];
 
 describe('wording', () => {

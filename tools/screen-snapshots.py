@@ -92,7 +92,7 @@ async def main(out):
                             await js_click(sel); await pg.wait_for_timeout(150)
                             await js_click(f"#modal-root [data-action={a2}]" + (f"[data-tab={tab2}]" if tab2 else '')); await pg.wait_for_timeout(150)
                             await grab(f'{phase}:{v}:{a}:{tab}>{a2}:{tab2}')
-                for a in ['open-export','open-trash','open-backups','open-labs','open-restore','open-privacy','open-phone-sync']:
+                for a in ['open-export','open-trash','open-backups','open-labs','open-restore','open-privacy','open-about','open-phone-sync']:
                     await close_all(); await js_click('[data-action=open-more-sheet]'); await grab(f'{phase}:more')
                     await js_click(f'[data-action={a}]'); await pg.wait_for_timeout(200); await grab(f'{phase}:more:{a}')
             snaps[name+':errors'] = '\n'.join(errs)

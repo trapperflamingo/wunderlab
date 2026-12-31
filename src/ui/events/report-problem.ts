@@ -52,7 +52,7 @@ onActions('click', {
   },
   'report-github': async () => {
     const link = issueLink(PROJECT_PAGE, reportEntries(), reportNote());
-    if (Persist?.problems) await Persist.problems.openIssue(link);
+    if (Persist?.openProject) await Persist.openProject(link);
     else window.open(link, '_blank', 'noopener');
   },
   'report-clear': async () => {
