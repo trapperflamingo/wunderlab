@@ -112,15 +112,14 @@ describe('checking for new versions', () => {
 describe('release notes', () => {
   const log = '# What changed\n\n## 0.3.0\n\n- New.\n\n## 0.2.0\n\n- Old.\n\n## 0.1.0\n';
   it('gives the text of that version only', () => {
-    expect(releaseNotes('v0.3.0', '0.3.0', log)).toMatch(/^- New\.\n\n## Which file/);
-    expect(releaseNotes('v0.2.0', '0.2.0', log)).not.toContain('New');
+    expect(releaseNotes('0.3.0', log)).toMatch(/^- New\.\n\n## Which file/);
+    expect(releaseNotes('0.2.0', log)).not.toContain('New');
   });
-  it('refuses a wrong tag or a version nothing is written about', () => {
-    expect(() => releaseNotes('v0.3.1', '0.3.0', log)).toThrow('but the app is version');
-    expect(() => releaseNotes('v0.1.0', '0.1.0', log)).toThrow('nothing');
-    expect(() => releaseNotes('v0.4.0', '0.4.0', log)).toThrow('nothing');
+  it('refuses a version nothing is written about', () => {
+    expect(() => releaseNotes('0.1.0', log)).toThrow('nothing');
+    expect(() => releaseNotes('0.4.0', log)).toThrow('nothing');
   });
   it('has something to say about the current version', () => {
-    expect(releaseNotes('v' + __APP_VERSION__, __APP_VERSION__, readFileSync('CHANGELOG.md', 'utf8'))).toBeTruthy();
+    expect(releaseNotes(__APP_VERSION__, readFileSync('CHANGELOG.md', 'utf8'))).toBeTruthy();
   });
 });

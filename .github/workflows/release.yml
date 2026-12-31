@@ -1,26 +1,26 @@
 name: Release
 
-# Pushing a tag such as v0.2.0 builds the desktop app and puts it in a DRAFT on
-# the Releases page. Nobody sees it, and no app hears of it, until the
-# maintainer presses "Publish release" there. Steps: docs/RELEASING.md.
+# Started by hand: Actions, Release, "Run workflow". Builds the desktop app and
+# puts it in a DRAFT on the Releases page. Nobody sees it, and no app hears of
+# it, until the maintainer presses "Publish release" there, which also makes the
+# version's tag. Steps: docs/RELEASING.md.
 #
 # Nothing is taken from a cache here, so what other runs left can't get in.
 on:
-  push:
-    tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: read
 
-env:
-  TAG: ${{ github.ref_name }}
-
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     # An older system on purpose: the app then also starts on older Linux versions.
     container: ubuntu:22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f
     timeout-minutes: 60
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
     defaults:
       run:
         shell: bash
@@ -38,8 +38,11 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
-      # Stops here when the tag and the app's version differ, or nothing was written about it.
-      - run: node tools/release-notes.mjs "$TAG" > notes.md
+      # Stops here when nothing was written about this version.
+      - id: version
+        run: |
+          node tools/release-notes.mjs > notes.md
+          echo "tag=v$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
       - name: Install Rust
         run: |
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
@@ -80,8 +83,13 @@ jobs:
         with:
           subject-checksums: release/SHA256SUMS.txt
       - run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "::error::There is already a release or a draft for $TAG. Delete the draft, or raise the version."
+            exit 1
+          fi
           mv release/notes.md .
-          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
             --title "WunderLab ${TAG#v}" --notes-file notes.md
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
