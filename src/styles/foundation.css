@@ -1,0 +1,113 @@
+/* Colours, text sizes and page basics. */
+:root {
+  --radius: 14px;
+  --radius-sm: 10px;
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Type scale (Material 3 review item 6): every text size is one of these.
+     Nothing goes under 12px. The logo has its own size. */
+  --fs-label: 0.75rem; /* labels, badges, pills, small notes */
+  --fs-body: 0.875rem; /* body text, table cells, buttons */
+  --fs-heading: 1rem; /* card headings; phone inputs (16px stops iPhone zoom) */
+  --fs-title: 1.375rem; /* page titles */
+  --fs-display: 1.75rem; /* big numbers */
+  --bg: #090612;
+  --surface: #100b1e;
+  --surface-alt: #140e26;
+  --card: #161029;
+  --card-hover: #1f1638;
+  --border: rgba(124, 92, 210, 0.34);
+  --border-soft: rgba(124, 92, 210, 0.18);
+  --text: #e4defc;
+  --text-strong: #f8f7ff;
+  --muted: #9e95c2;
+  --dim: #8a80b0; /* at least 4.5:1 on every surface (review item 7) */
+
+  /* Colour roles (Material 3 review item 5):
+     cyan = actions and what is selected; pink = the brand (logo, + button,
+     glow); red = errors, contamination, overdue, delete; amber = needs
+     attention; purple = harvested. */
+  --cyan: #06b6d4;
+  --cyan-hi: #22d3ee;
+  --cyan-bg: rgba(34, 211, 238, 0.14);
+  --cyan-border: rgba(34, 211, 238, 0.42);
+  --teal: #2dd4bf;
+  --pink: #ec4899;
+  --pink-hi: #ff2a85;
+  --pink-bg: rgba(255, 42, 133, 0.16);
+  --pink-border: rgba(255, 42, 133, 0.48);
+  --red: #dc2626; /* fills: white text on it passes 4.5:1 */
+  --red-hi: #f87171; /* text and icons */
+  --red-bg: rgba(239, 68, 68, 0.15);
+  --red-border: rgba(248, 113, 113, 0.5);
+  --amber: #f59e0b;
+  --amber-hi: #fbbf24;
+  --amber-bg: rgba(245, 158, 11, 0.16);
+  --amber-border: rgba(245, 158, 11, 0.42);
+  --sky: #38bdf8;
+  --sky-bg: rgba(56, 189, 248, 0.14);
+  --sky-border: rgba(56, 189, 248, 0.38);
+  --purple: #c084fc;
+  --purple-bg: rgba(192, 132, 252, 0.16);
+  --glow-cyan: 0 0 18px rgba(34, 211, 238, 0.28);
+  --glow-pink: 0 0 20px rgba(255, 42, 133, 0.34);
+  --shadow: 0 14px 36px rgba(4, 2, 12, 0.65);
+  --inset: #110b22; /* a card inside a card */
+  --well: #090614; /* a box for codes and counts */
+  --photo-back: #050409; /* behind a photo that doesn't fill its frame */
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  font-size: 100%; /* what every rem counts from: the device's own size, see ui/text-size.ts */
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  font-size: var(--fs-body);
+  --rail-w: 0px;
+}
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+input,
+select,
+textarea {
+  color-scheme: dark;
+}
+button {
+  font-size: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+a {
+  color: var(--cyan-hi);
+  text-decoration: none;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+}

@@ -1,0 +1,142 @@
+/* Text size from 125% up. Late in the order: it loosens what is above. */
+/* Large text, from 125% up (ui/text-size.ts, review item 22): things side by
+   side wrap or stack instead of cutting words off. */
+.dock-btn,
+body[data-rail='collapsed'] .nav-btn-left {
+  font-size: min(var(--fs-label), 16px);
+}
+.dock-btn {
+  font-size: min(var(--fs-label), 3.6vw); /* five names always fit across */
+}
+[data-text='large'] {
+  .sidebar {
+    overflow-y: auto;
+  }
+  .sidebar .nav-list {
+    flex: none;
+    overflow: visible;
+  }
+  .brand-sub {
+    display: none;
+  }
+  .unit-box-head,
+  .backup-head,
+  .card-head,
+  .page-head,
+  .row-between,
+  .row,
+  .set-item,
+  table.stack tbody td {
+    flex-wrap: wrap;
+  }
+  .row-between > * {
+    max-width: 100%;
+  }
+  .unit-hint {
+    white-space: normal;
+  }
+  .quick-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));
+  }
+  .grid-2,
+  .grid-3,
+  .grid-4,
+  .grid-5 {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  }
+  :is(.grid-2, .grid-3, .grid-4):has(> .kpi-card) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  }
+  .photo-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  }
+  .pill {
+    max-width: 100%;
+    white-space: normal;
+  }
+  .btn {
+    max-width: 100%;
+    height: auto;
+    white-space: normal;
+  }
+  .set-label-text {
+    flex: 1 1 8rem;
+  }
+  .set-units {
+    grid-template-columns: 1fr;
+  }
+  .seg-btn {
+    white-space: nowrap;
+  }
+  .unit-pick {
+    min-width: 4.25rem;
+  }
+  .unit-field .input {
+    padding-right: calc(4.25rem + 10px);
+  }
+  .stepper-input {
+    padding-left: 10px;
+    font-size: var(--fs-heading);
+  }
+  /* One ingredient: the item and its remove button, then the rest under it. */
+  .rec-row {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .rec-row > * {
+    flex: 1 1 5rem;
+    min-width: 0;
+    order: 2;
+  }
+  .rec-row .rec-item {
+    flex: 1 1 60%;
+    order: 0;
+  }
+  .rec-row .rec-del {
+    flex: 0 0 auto;
+    order: 1;
+  }
+  .rec-row .rec-name {
+    flex-basis: 100%;
+  }
+  table.stack td::before {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  #set-device .set-item {
+    display: flex;
+  }
+  .tl-form {
+    display: flex;
+  }
+  .tl-form,
+  .row-between:has(> select.select-sm) {
+    flex-wrap: wrap;
+  }
+  .tl-form > * {
+    flex: 1 1 100%;
+  }
+  .main-content input[type='checkbox'],
+  .modal-box input[type='checkbox'] {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex-shrink: 0;
+  }
+  /* Weight box: the number and unit on one line, - and + under it. */
+  .stepper-row {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .stepper-row .unit-field {
+    flex: 1 1 100%;
+    order: -1;
+  }
+  .stepper-row .stepper-btn {
+    flex: 1;
+  }
+}
+@media (max-width: 599px) {
+  #sync-chip {
+    font-size: min(var(--fs-label), 14px);
+  }
+}

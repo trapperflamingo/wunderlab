@@ -1,0 +1,229 @@
+/* The page frame: header, side rail and its parts. */
+/* Layout Shell */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+.mobile-header {
+  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 14px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+/* The side rail (ui/rail.ts sets data-rail on <body>): collapsed, expanded
+   beside the page, or an overlay over it. Phones have the bottom bar instead. */
+.sidebar-backdrop,
+.sidebar {
+  display: none;
+}
+.main-content {
+  flex: 1;
+  min-width: 0;
+  padding: 16px;
+  max-width: 1440px;
+  margin: 0 auto;
+  width: 100%;
+}
+@media (min-width: 600px) {
+  body {
+    --rail-w: calc(clamp(88px, 5.5rem, 112px) + env(safe-area-inset-left, 0px));
+  }
+  body[data-rail='expanded'] {
+    --rail-w: calc(16.5rem + env(safe-area-inset-left, 0px));
+  }
+  .mobile-header {
+    display: none;
+  }
+  .app-shell {
+    padding-left: var(--rail-w);
+  }
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    height: 100dvh;
+    width: var(--rail-w);
+    padding-left: env(safe-area-inset-left, 0px);
+    display: flex;
+    flex-direction: column;
+    z-index: 50;
+  }
+  body[data-rail='overlay'] .sidebar {
+    width: min(calc(16.5rem + env(safe-area-inset-left, 0px)), 88vw);
+    box-shadow: var(--shadow);
+  }
+  body[data-rail='overlay'] .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    z-index: 48;
+  }
+  .main-content {
+    padding: 20px;
+  }
+}
+@media (min-width: 1024px) {
+  .main-content {
+    padding: 24px 28px;
+  }
+}
+
+/* Brand & Sidebar Sections */
+.brand {
+  padding: 18px 18px 16px;
+  border-bottom: 1px solid var(--border-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--cyan-bg);
+  border: 1px solid var(--cyan-border);
+  color: var(--cyan-hi);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.brand h1 {
+  margin: 0;
+  font-size: var(--fs-heading);
+  font-weight: 700;
+  color: var(--text-strong);
+  letter-spacing: -0.02em;
+}
+.brand p {
+  margin: 0;
+  font-size: var(--fs-label);
+  color: var(--muted);
+}
+.unit-box {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-soft);
+  background: var(--surface-alt);
+}
+.unit-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+.unit-label {
+  white-space: nowrap;
+  font-size: var(--fs-label);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.unit-hint {
+  font-size: var(--fs-label);
+  font-family: var(--mono);
+  color: var(--cyan-hi);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.seg-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--border-soft);
+}
+.seg-btn {
+  border-radius: 7px;
+  font-weight: 600;
+  transition: 0.15s;
+}
+.seg-btn:hover {
+  color: var(--text);
+}
+
+.nav-list {
+  flex: 1;
+  padding: 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.nav-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 11px;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  color: var(--muted);
+  border: 1px solid transparent;
+  transition: 0.15s;
+  text-align: left;
+}
+.nav-btn:hover {
+  color: var(--text-strong);
+}
+.nav-btn.active {
+  font-weight: 600;
+}
+.nav-btn-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nav-badge {
+  font-size: var(--fs-label);
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+.nav-badge.warn {
+  background: var(--amber-bg);
+  color: var(--amber-hi);
+  border: 1px solid var(--amber-border);
+}
+
+.sidebar-footer {
+  padding: 12px 14px;
+  border-top: 1px solid var(--border-soft);
+  background: var(--surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.backup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.backup-status {
+  font-size: var(--fs-label);
+  font-weight: 600;
+}
+.backup-status.ok {
+  color: var(--cyan-hi);
+}
+.backup-status.warn {
+  color: var(--amber-hi);
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}

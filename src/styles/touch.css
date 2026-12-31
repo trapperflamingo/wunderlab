@@ -1,0 +1,118 @@
+/* Touch screens: areas of at least 48 x 48, and steppers. */
+/* Coarse Touch Ergonomics + Harvest Weight Steppers */
+/* Touch screens: every control has a touch area of at least 48 x 48
+   (Material 3 review item 4), so it can be hit with gloves on.
+   - Buttons and fields that look like buttons and fields are drawn at 48px.
+   - Small things (tags, batch codes, links, tick boxes, the units switch) keep
+     their drawn size; an invisible area around them takes the touch. */
+@media (pointer: coarse) {
+  .btn,
+  .icon-btn,
+  .subtab,
+  button.seg-btn,
+  .input,
+  .select,
+  select:not(.unit-pick),
+  textarea,
+  input:not([type='checkbox']):not([type='radio']):not([type='hidden']):not([type='file']) {
+    min-height: 48px;
+  }
+  .btn,
+  .icon-btn,
+  .subtab,
+  button.seg-btn {
+    min-width: 48px;
+  }
+  /* The unit picker sits inside its number box: fill the box's full height. */
+  .unit-field .unit-pick {
+    top: 0;
+    bottom: 0;
+  }
+  /* Tick boxes are drawn at 22px; their label makes the touch area. */
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: 22px;
+    height: 22px;
+  }
+  label:has(> input[type='checkbox']),
+  label:has(> input[type='radio']) {
+    min-height: 48px;
+    align-items: center;
+  }
+  .tick-area,
+  .rem-on {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+    min-height: 48px;
+    margin: -13px;
+    cursor: pointer;
+  }
+  /* Every other button and link: an invisible touch area around it. :where()
+     keeps this weaker than any class, so a button's own position wins. */
+  :where(button:not(.btn, .icon-btn, .subtab, .seg-btn, .dock-btn, .stepper-btn, .log-row, .card), a[href]) {
+    position: relative;
+  }
+  :where(button:not(.btn, .icon-btn, .subtab, .seg-btn, .dock-btn, .stepper-btn, .log-row, .card), a[href])::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 48px);
+    height: max(100%, 48px);
+    transform: translate(-50%, -50%);
+  }
+}
+.flush-pills {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.flush-pill {
+  height: 38px;
+  border-radius: 10px;
+  font-family: var(--mono);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  background: #0c0817;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  transition: 0.15s;
+}
+.flush-pill.active {
+  background: linear-gradient(135deg, #22d3ee, #06b6d4);
+  border-color: var(--cyan-hi);
+  color: #04131c;
+  box-shadow: var(--glow-cyan);
+}
+.stepper-row {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  gap: 8px;
+  align-items: center;
+}
+.stepper-btn {
+  height: 48px;
+  border-radius: 10px;
+  font-size: var(--fs-title);
+  font-weight: 700;
+  background: #0e091c;
+  border: 1px solid var(--border);
+  color: var(--text-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.stepper-btn:hover {
+  border-color: var(--cyan-hi);
+  color: var(--cyan-hi);
+}
+.stepper-input {
+  text-align: center;
+  font-family: var(--mono);
+  font-size: var(--fs-title);
+  font-weight: 700;
+  color: var(--cyan-hi);
+  height: 48px;
+}

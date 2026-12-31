@@ -1,0 +1,227 @@
+/* Buttons, boxes, form problems and the focus ring. */
+/* Buttons & Inputs */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  transition: 0.15s;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.btn-sm {
+  padding: 6px 10px;
+  font-size: var(--fs-label);
+  border-radius: 8px;
+}
+.btn-xs {
+  padding: 4px 8px;
+  font-size: var(--fs-label);
+  border-radius: 7px;
+}
+.btn-secondary {
+  color: var(--text);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+}
+.btn-ghost:hover {
+  background: rgba(30, 41, 59, 0.7);
+  color: var(--text-strong);
+}
+.btn-emerald-soft {
+  background: var(--cyan-bg);
+  border-color: var(--cyan-border);
+  color: var(--cyan-hi);
+}
+.btn-emerald-soft:hover {
+  background: rgba(16, 185, 129, 0.24);
+}
+.btn-amber-soft {
+  background: var(--amber-bg);
+  border-color: var(--amber-border);
+  color: var(--amber-hi);
+}
+.btn-amber-soft:hover {
+  background: rgba(245, 158, 11, 0.24);
+}
+.btn-rose-soft {
+  background: var(--red-bg);
+  border-color: var(--red-border);
+  color: var(--red-hi);
+}
+.btn-rose-soft:hover {
+  background: rgba(244, 63, 94, 0.24);
+}
+.btn-danger {
+  background: var(--red);
+  color: #fff;
+}
+.btn-danger:hover {
+  background: var(--red-hi);
+}
+.icon-btn {
+  padding: 6px;
+  border-radius: 8px;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.15s;
+}
+.icon-btn:hover {
+  background: rgba(30, 41, 59, 0.8);
+  color: var(--text-strong);
+}
+.icon-btn.danger:hover {
+  background: var(--red-bg);
+  color: var(--red-hi);
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  color: var(--text-strong);
+  font-size: var(--fs-heading); /* phones: iPhone zooms into fields under 16 px */
+  transition: border-color 0.15s;
+}
+.input-sm,
+.select-sm {
+  padding: 6px 9px;
+  font-size: var(--fs-heading);
+  border-radius: 8px;
+}
+@media (min-width: 768px) {
+  .input,
+  .select,
+  .textarea {
+    font-size: var(--fs-body);
+  }
+  .input-sm,
+  .select-sm {
+    font-size: var(--fs-label);
+  }
+}
+.textarea {
+  resize: vertical;
+  font-family: var(--mono);
+  line-height: 1.45;
+}
+.field-label {
+  display: block;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  color: #cbd5e1;
+  margin-bottom: 5px;
+}
+.field-hint {
+  font-size: var(--fs-label);
+  color: var(--muted);
+  margin-top: 4px;
+  min-height: 15px;
+}
+/* Forms: required marks, and problems under their field (ui/form-help.ts) */
+.req-mark {
+  color: var(--amber-hi);
+}
+.req-note {
+  margin: 0;
+  font-size: var(--fs-label);
+  color: var(--muted);
+}
+.field-error {
+  margin: 5px 0 0;
+  font-size: var(--fs-label);
+  font-weight: 500;
+  color: var(--red-hi);
+}
+.field-error ~ .field-hint {
+  display: none;
+}
+[aria-invalid='true'].input,
+[aria-invalid='true'].select,
+[aria-invalid='true'].textarea {
+  border-color: var(--red-hi);
+}
+/* In a row of controls the message takes its own line underneath. */
+:is(.tl-form, .set-add, .set-item):has(> .field-error) {
+  flex-wrap: wrap;
+}
+.tl-form > .field-error,
+.set-add > .field-error,
+.set-item > .field-error {
+  flex: 1 0 100%;
+  grid-column: 1 / -1;
+  order: 9;
+  margin-top: 0;
+}
+
+/* Keyboard focus: one ring for everything. Browsers show it on buttons only
+   when the keyboard is in use, and on text boxes always. */
+:focus-visible {
+  outline: 2px solid var(--cyan-hi);
+  outline-offset: 2px;
+}
+:is(.input, .select, .textarea, .unit-pick):focus-visible {
+  outline-offset: 0;
+}
+[aria-invalid='true']:focus-visible {
+  outline-color: var(--red-hi);
+}
+.modal-box:focus-visible {
+  outline: none; /* holds focus only when it has no controls */
+}
+
+/* A card or row that opens something: a real button covers it, under any
+   other buttons it holds, so the two never sit inside one another. */
+.has-cover {
+  position: relative;
+}
+.cover-btn {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+}
+.cover-btn::after {
+  content: none;
+}
+.cover-btn:focus-visible {
+  outline-offset: -2px;
+}
+.has-cover :is(button:not(.cover-btn), a, input, select) {
+  position: relative;
+  z-index: 2;
+}
+.thumb-btn {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+}
+.thumb-btn img {
+  object-fit: cover;
+  border: 1px solid var(--border);
+  border-radius: inherit;
+}
+.thumb-btn.round {
+  border-radius: 50%;
+}
+.thumb-btn.round img {
+  border-color: var(--cyan-border);
+}

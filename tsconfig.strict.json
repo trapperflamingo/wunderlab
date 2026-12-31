@@ -1,0 +1,6 @@
+{
+  // Strict type checking for all app code. tsconfig.json (looser) also covers tests and config files.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "strict": true, "noImplicitAny": true, "noUnusedLocals": true },
+  "include": ["src", "src/globals.d.ts"]
+}

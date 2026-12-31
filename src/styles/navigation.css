@@ -1,0 +1,388 @@
+/* Workbench panes, the phone bar and the rail by screen width. */
+/* Top Workbench Status Strip */
+.wb-status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-label);
+  color: var(--muted);
+  font-family: var(--mono);
+}
+.wb-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cyan-hi);
+  box-shadow: var(--glow-cyan);
+  display: inline-block;
+}
+
+/* Desktop Multi-Pane Workbench Grids */
+.workbench-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.specimen-rail {
+  position: static;
+  top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.specimen-rail-item {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0c0817;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+.specimen-rail-item:hover {
+  border-color: var(--cyan-border);
+  transform: translateY(-1px);
+}
+.specimen-rail-item img {
+  width: 100%;
+  aspect-ratio: 16/10;
+  object-fit: cover;
+  display: block;
+  background: var(--photo-back);
+}
+.specimen-rail-meta {
+  padding: 10px 12px;
+}
+
+.split-inspector-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.gallery-compare-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.docked-inspector {
+  position: static;
+  top: 20px;
+}
+/* Phones show the selected batch in the lineage list instead. */
+.split-inspector-grid > .docked-inspector {
+  display: none;
+}
+@media (min-width: 768px) {
+  .split-inspector-grid > .docked-inspector {
+    display: block;
+  }
+}
+.inspector-kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-soft);
+  font-size: var(--fs-label);
+}
+.inspector-kv:last-child {
+  border-bottom: none;
+}
+.inspector-kv span {
+  color: var(--muted);
+}
+
+/* Wide screens: content beside a side panel. Below that, panels stack. */
+@media (min-width: 1180px) {
+  .workbench-grid {
+    grid-template-columns: minmax(0, 1fr) 308px;
+  }
+  .split-inspector-grid {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+  .gallery-compare-grid {
+    grid-template-columns: minmax(0, 1fr) 440px;
+  }
+  .specimen-rail,
+  .docked-inspector {
+    position: sticky;
+  }
+}
+
+/* Mobile Capture Strip (compact hero preview on small viewports) */
+
+/* Clean Mobile Unit Pill (No "Lab" suffix) */
+.unit-pill-mobile {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: var(--fs-label);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-family: var(--mono);
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-border);
+  color: var(--amber-hi);
+}
+
+/* Floating Mobile OLED Bottom Dock */
+
+/* Phones first: black background, bottom tab bar, sheets for dialogs. */
+body {
+  background: #000000;
+  padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+}
+.mobile-header {
+  padding-top: calc(10px + env(safe-area-inset-top, 0px));
+  background: rgba(0, 0, 0, 0.94);
+  border-bottom-color: rgba(124, 92, 210, 0.28);
+}
+.card,
+.kpi-card {
+  background: #0d0919;
+}
+.mobile-capture-hero {
+  display: block;
+}
+.desktop-only-rail {
+  display: none;
+}
+
+.mobile-dock {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  z-index: 45;
+  padding: 6px 6px;
+  border-radius: 26px;
+  background: rgba(10, 7, 20, 0.92);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 42, 133, 0.36);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.85),
+    0 0 22px rgba(34, 211, 238, 0.14);
+}
+.dock-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 48px;
+  font-weight: 600;
+  color: var(--muted);
+  border-radius: 16px;
+}
+.dock-btn.active {
+  color: var(--cyan-hi);
+}
+.dock-fab {
+  width: 50px;
+  height: 50px;
+  margin: -16px auto 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff2a85, #7c3aed 55%, #22d3ee);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(255, 255, 255, 0.32);
+  box-shadow: var(--glow-pink), var(--glow-cyan);
+}
+
+/* Forms and dialogs slide up from the bottom on phones */
+.modal-overlay {
+  align-items: flex-end;
+  padding: 0;
+}
+.modal-box {
+  max-height: 88dvh;
+  border-radius: 22px 22px 0 0;
+  border-bottom: none;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.modal-head {
+  position: relative;
+  padding-top: 22px;
+}
+.modal-head::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(158, 149, 194, 0.4);
+}
+.toast-wrap {
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  right: 12px;
+  left: 12px;
+  max-width: none;
+}
+/* Phones: dialogs use the full width, even those sized for a desktop. */
+@media (max-width: 599px) {
+  /* Over an open sheet, messages go to the top, clear of its fields and Save. */
+  body:has(#modal-root:not(.hidden)) .toast-wrap,
+  body:has(#confirm-root:not(.hidden)) .toast-wrap {
+    bottom: auto;
+    top: calc(12px + env(safe-area-inset-top, 0px));
+  }
+  .modal-box {
+    max-width: 100% !important;
+  }
+}
+/* From 600px: the side rail instead of the bottom bar, centred dialogs, the full theme. */
+@media (min-width: 600px) {
+  body {
+    background:
+      radial-gradient(circle at 10% 0%, rgba(255, 42, 133, 0.15), transparent 36%),
+      radial-gradient(circle at 90% 10%, rgba(34, 211, 238, 0.13), transparent 38%), var(--bg);
+    background-attachment: fixed;
+    padding-bottom: 0;
+  }
+  .card,
+  .kpi-card {
+    background: linear-gradient(180deg, rgba(24, 17, 44, 0.94), rgba(15, 10, 29, 0.97));
+  }
+  .kpi-card {
+    background-image:
+      linear-gradient(rgba(124, 92, 210, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124, 92, 210, 0.08) 1px, transparent 1px),
+      linear-gradient(180deg, rgba(24, 17, 44, 0.95), rgba(15, 10, 29, 0.98));
+    background-size:
+      22px 22px,
+      22px 22px,
+      100% 100%;
+  }
+  .mobile-capture-hero {
+    display: none;
+  }
+  .desktop-only-rail {
+    display: flex;
+  }
+  .mobile-dock {
+    display: none;
+  }
+  .modal-overlay {
+    align-items: center;
+    padding: 16px;
+  }
+  .modal-box {
+    max-height: 92vh;
+    border-radius: 16px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0;
+  }
+  .modal-head {
+    position: static;
+    padding-top: 15px;
+  }
+  .modal-head::before {
+    content: none;
+  }
+  .toast-wrap {
+    bottom: 16px;
+    right: 16px;
+    left: auto;
+    max-width: 340px;
+  }
+}
+
+/* The slim rail: icons with short labels under them. It shows the five everyday
+   screens, plus the current one if it is another; the menu button has the rest. */
+.nav-short,
+.rail-fab {
+  display: none;
+}
+body[data-rail='collapsed']
+  .sidebar
+  :is(.brand-vice-wrap, .unit-box, .sidebar-footer, .nav-long, .nav-badge-word, .nav-badge:not(.warn)),
+body[data-rail='collapsed'] .nav-btn:not(.rail-main, .active) {
+  display: none;
+}
+body[data-rail='collapsed'] .nav-short {
+  display: inline;
+}
+body[data-rail='collapsed'] .sidebar .brand {
+  justify-content: center;
+  padding: 10px 0 6px;
+  border-bottom: none;
+}
+body[data-rail='collapsed'] .rail-fab {
+  display: flex;
+  flex: none;
+  margin: 4px auto 6px;
+}
+body[data-rail='collapsed'] .nav-list {
+  padding: 6px 8px;
+  gap: 6px;
+  scrollbar-width: none;
+}
+body[data-rail='collapsed'] .nav-btn {
+  position: relative;
+  flex: none;
+  justify-content: center;
+  min-height: 54px;
+  padding: 6px 0;
+}
+body[data-rail='collapsed'] .nav-btn.active {
+  background: var(--cyan-bg);
+  box-shadow: none;
+}
+body[data-rail='collapsed'] .nav-btn-left {
+  flex-direction: column;
+  gap: 3px;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  line-height: 1.25;
+}
+body[data-rail='collapsed'] .nav-badge {
+  position: absolute;
+  top: 2px;
+  left: calc(50% + 6px);
+  padding: 0 6px;
+  line-height: 18px;
+  background: #3a2708;
+}
+#rail-toggle {
+  flex: none;
+}
+/* Short screens, such as a phone held sideways: the slim rail closes up so all
+   five fit, and the open one scrolls as a whole. */
+@media (max-height: 620px) {
+  .sidebar {
+    overflow-y: auto;
+  }
+  .sidebar .nav-list {
+    flex: none;
+    overflow: visible;
+  }
+}
+@media (max-height: 460px) {
+  body[data-rail='collapsed'] .sidebar .brand {
+    padding: 2px 0 0;
+  }
+  body[data-rail='collapsed'] .rail-fab {
+    margin: 0 auto 2px;
+  }
+  body[data-rail='collapsed'] .nav-list {
+    padding: 2px 8px;
+    gap: 2px;
+  }
+  body[data-rail='collapsed'] .nav-btn {
+    min-height: 48px;
+    padding: 2px 0;
+  }
+}

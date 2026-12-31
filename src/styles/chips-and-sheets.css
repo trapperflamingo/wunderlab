@@ -1,0 +1,133 @@
+/* Filter chips, sideways rows and the More sheet. */
+/* Filter chips: outlined, tinted with a tick when on (components/filter-chip.ts) */
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.chip:hover {
+  border-color: var(--cyan-border);
+}
+.chip.on {
+  padding-left: 10px;
+  border-color: var(--cyan-border);
+  background: var(--cyan-bg);
+  color: var(--cyan-hi);
+}
+@media (pointer: coarse) {
+  .chip-row {
+    row-gap: 16px; /* keeps the 48px touch areas of two rows apart */
+  }
+}
+
+/* One sideways-scrolling row on phones: chips and tabs never wrap. */
+@media (max-width: 767px) {
+  .row-between:has(> .chip-row) > * {
+    width: 100%;
+    max-width: none !important;
+  }
+  .chip-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 8px 16px;
+    margin: -8px -16px;
+    width: calc(100% + 32px) !important;
+    scrollbar-width: none;
+  }
+  .chip-row::-webkit-scrollbar,
+  .subtabs::-webkit-scrollbar {
+    display: none;
+  }
+  .subtabs {
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .subtab {
+    flex: 1 0 auto;
+    justify-content: center;
+  }
+}
+
+/* On phones the + button already offers these. */
+@media (max-width: 599px) {
+  .btn.in-plus {
+    display: none;
+  }
+}
+
+/* The More sheet: a list, in groups */
+.menu-body {
+  gap: 0;
+  padding-top: 4px;
+}
+.menu-group + .menu-group {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-soft);
+}
+.menu-title {
+  margin: 0;
+  padding: 8px 12px 4px;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  color: var(--muted);
+}
+.menu-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text-strong);
+  font: inherit;
+  font-size: var(--fs-body);
+  text-align: left;
+  cursor: pointer;
+}
+.menu-row > .svg-icon {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.menu-row:hover {
+  background: rgba(124, 92, 210, 0.16);
+}
+.menu-row.here {
+  background: var(--cyan-bg);
+}
+.menu-row.here,
+.menu-row.here > .svg-icon {
+  color: var(--cyan-hi);
+}
+.menu-row.danger,
+.menu-row.danger > .svg-icon {
+  color: var(--red-hi);
+}
+.menu-row.has-unsaved::after {
+  top: 20px;
+  right: 14px;
+}

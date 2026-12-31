@@ -1,0 +1,46 @@
+/* Number boxes with their own unit. */
+/* A number box with its own unit button at the right edge */
+.unit-field {
+  position: relative;
+  min-width: 0;
+}
+.unit-field .input {
+  padding-right: 74px;
+}
+.unit-field .stepper-input {
+  padding-left: 74px;
+}
+.unit-pick {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  bottom: 4px;
+  min-width: 62px;
+  padding: 0 22px 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #17112b
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2394a3b8' fill='none' stroke-width='1.5'/%3E%3C/svg%3E")
+    no-repeat right 8px center;
+  color: var(--text-strong);
+  font-family: var(--mono);
+  font-size: var(--fs-body);
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+.unit-pick:hover,
+.unit-pick:focus {
+  border-color: var(--cyan-hi);
+}
+.measure-box:not(.stepper-row) {
+  display: block;
+}
+.unit-field input::-webkit-outer-spin-button,
+.unit-field input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.unit-field input[type='number'] {
+  -moz-appearance: textfield;
+}

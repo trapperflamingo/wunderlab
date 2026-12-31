@@ -1,0 +1,243 @@
+/* Small adjustments, one property each, for the odd element that needs one. They
+   always win, as an inline style would. If several belong together, or a set of
+   them keeps coming back, give it a name in the file of that screen instead. */
+.u-amber {
+  color: var(--amber-hi) !important;
+}
+.u-amber-deep {
+  color: var(--amber) !important;
+}
+.u-between {
+  justify-content: space-between !important;
+}
+.u-body {
+  font-size: var(--fs-body) !important;
+}
+.u-bold {
+  font-weight: 700 !important;
+}
+.u-break {
+  overflow-wrap: anywhere !important;
+}
+.u-capital {
+  text-transform: capitalize !important;
+}
+.u-center {
+  text-align: center !important;
+}
+.u-click {
+  cursor: pointer !important;
+}
+.u-cyan {
+  color: var(--cyan-hi) !important;
+}
+.u-dim {
+  color: var(--dim) !important;
+}
+.u-end {
+  justify-content: flex-end !important;
+}
+.u-gap-4 {
+  gap: 4px !important;
+}
+.u-gap-6 {
+  gap: 6px !important;
+}
+.u-gap-8 {
+  gap: 8px !important;
+}
+.u-gap-10 {
+  gap: 10px !important;
+}
+.u-gap-18 {
+  gap: 18px !important;
+}
+.u-heading {
+  font-size: var(--fs-heading) !important;
+}
+.u-inset {
+  background: var(--inset) !important;
+}
+.u-italic {
+  font-style: italic !important;
+}
+.u-keep-lines {
+  white-space: pre-wrap !important;
+}
+.u-label {
+  font-size: var(--fs-label) !important;
+}
+.u-lead-2 {
+  margin: 2px 0 0 !important;
+}
+.u-lead-6 {
+  margin: 6px 0 0 !important;
+}
+.u-lead-8 {
+  margin: 8px 0 0 !important;
+}
+.u-lead-10 {
+  margin: 10px 0 0 !important;
+}
+.u-left {
+  text-align: left !important;
+}
+.u-line {
+  border: 1px solid var(--border-soft) !important;
+}
+.u-line-top {
+  border-top: 1px solid var(--border-soft) !important;
+}
+.u-m-0 {
+  margin: 0 !important;
+}
+.u-max-240 {
+  max-width: 240px !important;
+}
+.u-max-320 {
+  max-width: 320px !important;
+}
+.u-mb-4 {
+  margin-bottom: 4px !important;
+}
+.u-mb-5 {
+  margin-bottom: 5px !important;
+}
+.u-mb-6 {
+  margin-bottom: 6px !important;
+}
+.u-mb-8 {
+  margin-bottom: 8px !important;
+}
+.u-mb-10 {
+  margin-bottom: 10px !important;
+}
+.u-mb-12 {
+  margin-bottom: 12px !important;
+}
+.u-mb-14 {
+  margin-bottom: 14px !important;
+}
+.u-min-0 {
+  min-width: 0 !important;
+}
+.u-min-180 {
+  min-width: 180px !important;
+}
+.u-ml-6 {
+  margin-left: 6px !important;
+}
+.u-mr-8 {
+  margin-right: 8px !important;
+}
+.u-mt-0 {
+  margin-top: 0 !important;
+}
+.u-mt-3 {
+  margin-top: 3px !important;
+}
+.u-mt-4 {
+  margin-top: 4px !important;
+}
+.u-mt-5 {
+  margin-top: 5px !important;
+}
+.u-mt-6 {
+  margin-top: 6px !important;
+}
+.u-mt-8 {
+  margin-top: 8px !important;
+}
+.u-mt-10 {
+  margin-top: 10px !important;
+}
+.u-mt-12 {
+  margin-top: 12px !important;
+}
+.u-mt-14 {
+  margin-top: 14px !important;
+}
+.u-muted {
+  color: var(--muted) !important;
+}
+.u-my-6 {
+  margin: 6px 0 !important;
+}
+.u-nowrap {
+  flex-wrap: nowrap !important;
+}
+.u-one-line {
+  white-space: nowrap !important;
+}
+.u-pad-0 {
+  padding: 0 !important;
+}
+.u-pad-18 {
+  padding: 18px !important;
+}
+.u-pad-0-2 {
+  padding: 0 2px !important;
+}
+.u-pad-2-4 {
+  padding: 2px 4px !important;
+}
+.u-pad-8-10 {
+  padding: 8px 10px !important;
+}
+.u-pad-10-12 {
+  padding: 10px 12px !important;
+}
+.u-photo-back {
+  background: var(--photo-back) !important;
+}
+.u-pt-6 {
+  padding-top: 6px !important;
+}
+.u-pt-8 {
+  padding-top: 8px !important;
+}
+.u-pt-10 {
+  padding-top: 10px !important;
+}
+.u-pt-12 {
+  padding-top: 12px !important;
+}
+.u-red {
+  color: var(--red-hi) !important;
+}
+.u-round-8 {
+  border-radius: 8px !important;
+}
+.u-semibold {
+  font-weight: 600 !important;
+}
+.u-strong {
+  color: var(--text-strong) !important;
+}
+.u-text {
+  color: var(--text) !important;
+}
+.u-tick-cyan {
+  accent-color: var(--cyan) !important;
+}
+.u-top {
+  align-items: flex-start !important;
+}
+.u-upper {
+  text-transform: uppercase !important;
+}
+.u-upright {
+  font-style: normal !important;
+}
+.u-w-auto {
+  width: auto !important;
+}
+.u-w-full {
+  width: 100% !important;
+}
+.u-well {
+  background: var(--well) !important;
+}
+.u-wrap {
+  flex-wrap: wrap !important;
+}

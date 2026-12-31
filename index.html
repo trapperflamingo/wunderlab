@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#090612" />
+    <title>WunderLab</title>
+    <meta
+      name="claude:search"
+      content="WunderLab is a mushroom cultivation lab tracker. Log strains, batches, harvests, cultures, recipes, inventory, tasks, notes and photos, and see contamination and yield analytics. Dark neon Vice City look with desktop and mobile layouts."
+    />
+  </head>
+  <body data-rail="collapsed">
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+      <div class="brand-vice-wrap">
+        <svg width="36" height="36" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="wl-cap-mob" x1="6" y1="8" x2="42" y2="28" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ff2a85" />
+              <stop offset="55%" stop-color="#c026d3" />
+              <stop offset="100%" stop-color="#22d3ee" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M8 25C8 14.5 15.2 8 24 8C32.8 8 40 14.5 40 25C40 27.5 36.5 29 24 29C11.5 29 8 27.5 8 25Z"
+            fill="rgba(255,42,133,0.18)"
+            stroke="url(#wl-cap-mob)"
+            stroke-width="2.4"
+          />
+          <circle cx="18" cy="17" r="2.2" fill="#22d3ee" opacity="0.95" />
+          <circle cx="29" cy="15" r="1.8" fill="#ff2a85" opacity="0.95" />
+          <circle cx="33" cy="21" r="1.5" fill="#22d3ee" opacity="0.85" />
+          <path d="M13 26.5C17 28.2 31 28.2 35 26.5" stroke="#22d3ee" stroke-width="1.4" opacity="0.72" />
+          <path
+            d="M20 28.5C20 33 18.5 37.5 17 40H31C29.5 37.5 28 33 28 28.5"
+            stroke="#22d3ee"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M11 41C16 39 20 42 24 40.5C28 39 32 42 37 41"
+            stroke="#ff2a85"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            opacity="0.9"
+          />
+        </svg>
+        <div>
+          <div class="brand-wordmark">WunderLab</div>
+          <div class="brand-sub">Grow system</div>
+        </div>
+      </div>
+      <div class="row">
+        <button
+          type="button"
+          class="unit-pill-mobile"
+          id="mobile-unit-pill"
+          data-action="toggle-unit-quick"
+          title="Switch metric / imperial"
+        >
+          IMPERIAL
+        </button>
+      </div>
+    </header>
+
+    <div class="app-shell">
+      <div id="sidebar-backdrop" class="sidebar-backdrop" data-action="close-rail"></div>
+
+      <!-- Side rail: the navigation from 600px wide (ui/rail.ts) -->
+      <aside id="sidebar" class="sidebar">
+        <div class="brand">
+          <div class="brand-vice-wrap">
+            <svg width="36" height="36" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="wl-cap-side" x1="6" y1="8" x2="42" y2="28" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ff2a85" />
+                  <stop offset="55%" stop-color="#c026d3" />
+                  <stop offset="100%" stop-color="#22d3ee" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M8 25C8 14.5 15.2 8 24 8C32.8 8 40 14.5 40 25C40 27.5 36.5 29 24 29C11.5 29 8 27.5 8 25Z"
+                fill="rgba(255,42,133,0.18)"
+                stroke="url(#wl-cap-side)"
+                stroke-width="2.4"
+              />
+              <circle cx="18" cy="17" r="2.2" fill="#22d3ee" opacity="0.95" />
+              <circle cx="29" cy="15" r="1.8" fill="#ff2a85" opacity="0.95" />
+              <circle cx="33" cy="21" r="1.5" fill="#22d3ee" opacity="0.85" />
+              <path d="M13 26.5C17 28.2 31 28.2 35 26.5" stroke="#22d3ee" stroke-width="1.4" opacity="0.72" />
+              <path
+                d="M20 28.5C20 33 18.5 37.5 17 40H31C29.5 37.5 28 33 28 28.5"
+                stroke="#22d3ee"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M11 41C16 39 20 42 24 40.5C28 39 32 42 37 41"
+                stroke="#ff2a85"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                opacity="0.9"
+              />
+            </svg>
+            <div>
+              <div class="brand-wordmark">WunderLab</div>
+              <div class="brand-sub">Cultivation system</div>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="icon-btn"
+            id="rail-toggle"
+            data-action="toggle-rail"
+            aria-controls="sidebar"
+            aria-expanded="false"
+            aria-label="Expand menu"
+          ></button>
+        </div>
+
+        <button class="dock-fab rail-fab" data-action="open-quick-capture" aria-label="Log or add" title="Log or add">
+          <span data-icon="plus"></span>
+        </button>
+
+        <!-- Global Unit Switcher -->
+        <div class="unit-box">
+          <div class="unit-box-head">
+            <span class="unit-label">Unit system</span>
+            <span id="unit-hint-label" class="unit-hint">g · kg · mL</span>
+          </div>
+          <div class="seg-toggle" role="group" aria-label="Unit system">
+            <button class="seg-btn unit-btn-metric" data-action="set-unit" data-unit="metric">Metric</button>
+            <button class="seg-btn unit-btn-imperial" data-action="set-unit" data-unit="imperial">Imperial</button>
+          </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="nav-list" id="sidebar-nav" aria-label="Main">
+          <button class="nav-btn rail-main" data-action="nav" data-view="today">
+            <span class="nav-btn-left"><span data-icon="calendar"></span><span>Today</span></span>
+          </button>
+          <button class="nav-btn rail-main" data-action="nav" data-view="dashboard">
+            <span class="nav-btn-left"><span data-icon="bar-chart"></span><span>Analytics</span></span>
+          </button>
+          <button class="nav-btn rail-main" data-action="nav" data-view="tasks">
+            <span class="nav-btn-left"
+              ><span data-icon="bell"></span><span class="nav-long">Tasks &amp; reminders</span
+              ><span class="nav-short">Tasks</span></span
+            >
+            <span id="nav-tasks-due" class="nav-badge warn hidden">0</span>
+          </button>
+          <button class="nav-btn rail-main" data-action="nav" data-view="genealogy">
+            <span class="nav-btn-left"
+              ><span data-icon="git-branch"></span><span class="nav-long">Genealogy &amp; batches</span
+              ><span class="nav-short">Batches</span></span
+            >
+            <span id="nav-active-batches" class="nav-badge">0</span>
+          </button>
+          <button class="nav-btn" data-action="nav" data-view="cultures">
+            <span class="nav-btn-left"
+              ><span data-icon="flask"></span><span class="nav-long">Culture library</span
+              ><span class="nav-short">Cultures</span></span
+            >
+            <span id="nav-cultures" class="nav-badge">0</span>
+          </button>
+          <button class="nav-btn" data-action="nav" data-view="recipes">
+            <span class="nav-btn-left"><span data-icon="clipboard"></span><span>Recipes</span></span>
+            <span id="nav-recipes" class="nav-badge">0</span>
+          </button>
+          <button class="nav-btn rail-main" data-action="nav" data-view="inventory">
+            <span class="nav-btn-left"><span data-icon="package"></span><span>Inventory</span></span>
+            <span id="nav-low-stock" class="nav-badge warn hidden">0</span>
+          </button>
+          <button class="nav-btn" data-action="nav" data-view="notes">
+            <span class="nav-btn-left"
+              ><span data-icon="book"></span><span class="nav-long">Lab notebook</span
+              ><span class="nav-short">Notebook</span></span
+            >
+            <span id="nav-notes-count" class="nav-badge">0</span>
+          </button>
+          <button class="nav-btn" data-action="nav" data-view="gallery">
+            <span class="nav-btn-left"
+              ><span data-icon="images"></span><span class="nav-long">Photo gallery</span
+              ><span class="nav-short">Photos</span></span
+            >
+            <span id="nav-photos-count" class="nav-badge">0</span>
+          </button>
+          <button class="nav-btn" data-action="log-open" data-view="log">
+            <span class="nav-btn-left"
+              ><span data-icon="clipboard"></span><span class="nav-long">Batch log</span
+              ><span class="nav-short">Log</span></span
+            >
+          </button>
+          <button class="nav-btn shared-only" data-action="open-labs">
+            <span class="nav-btn-left"><span data-icon="git-branch"></span><span>Labs &amp; sharing</span></span>
+          </button>
+          <button class="nav-btn sync-only" data-action="open-phone-sync">
+            <span class="nav-btn-left"><span data-icon="repeat"></span><span>Phone sync</span></span>
+          </button>
+          <button class="nav-btn" data-action="nav" data-view="settings">
+            <span class="nav-btn-left"><span data-icon="sliders"></span><span>Settings</span></span>
+          </button>
+          <button class="nav-btn" data-action="open-privacy">
+            <span class="nav-btn-left"><span data-icon="shield"></span><span>About your data</span></span>
+          </button>
+          <button class="nav-btn" data-action="report-problem">
+            <span class="nav-btn-left"><span data-icon="alert"></span><span>Report a problem</span></span>
+          </button>
+          <button class="nav-btn" data-action="open-import">
+            <span class="nav-btn-left"><span data-icon="upload"></span><span>Import spreadsheet</span></span>
+          </button>
+          <button class="nav-btn" data-action="open-export">
+            <span class="nav-btn-left"><span data-icon="columns"></span><span>Export spreadsheet</span></span>
+          </button>
+          <button class="nav-btn" data-action="open-trash">
+            <span class="nav-btn-left"><span data-icon="clock"></span><span>Recently deleted</span></span>
+          </button>
+        </nav>
+
+        <!-- Sidebar Footer: Data & Backup -->
+        <div class="sidebar-footer">
+          <div class="backup-head">
+            <span class="unit-label">Data &amp; backup</span>
+            <button
+              type="button"
+              id="last-backup-indicator"
+              class="backup-status clickable warn"
+              data-action="open-backups"
+              title="Backup settings"
+            >
+              Not backed up yet
+            </button>
+          </div>
+          <div class="storage-row">
+            <span
+              id="storage-mode-indicator"
+              class="storage-pill memory"
+              title="Data lasts until you close this tab. Use Export to keep a copy."
+              >Session only</span
+            >
+            <span id="net-indicator" class="storage-pill online">Online</span>
+          </div>
+          <div class="footer-grid">
+            <button class="btn btn-secondary btn-xs" data-action="export-backup">
+              <span data-icon="download"></span> Export
+            </button>
+            <button class="btn btn-secondary btn-xs" data-action="open-restore">
+              <span data-icon="upload"></span> Restore
+            </button>
+          </div>
+          <div class="footer-grid">
+            <button class="btn btn-secondary btn-xs" data-action="open-backups">
+              <span data-icon="shield"></span> Backups
+            </button>
+            <button class="btn btn-secondary btn-xs undo-btn" data-action="undo" disabled title="Nothing to undo yet">
+              <span data-icon="undo"></span> Undo
+            </button>
+          </div>
+          <div class="footer-grid">
+            <button class="btn btn-rose-soft btn-xs" data-action="clear-all">
+              <span data-icon="trash"></span> Delete lab data
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main View -->
+      <main class="main-content">
+        <div id="app-view"></div>
+      </main>
+    </div>
+
+    <!-- Floating Mobile OLED Bottom Dock -->
+    <nav class="mobile-dock" aria-label="Mobile navigation">
+      <button class="dock-btn" data-action="nav" data-view="today">
+        <span data-icon="calendar"></span><span>Today</span>
+      </button>
+      <button class="dock-btn" data-action="nav" data-view="genealogy">
+        <span data-icon="git-branch"></span><span>Batches</span>
+      </button>
+      <button class="dock-fab" data-action="open-quick-capture" aria-label="Log or add">
+        <span data-icon="plus"></span>
+      </button>
+      <button class="dock-btn" data-action="nav" data-view="dashboard">
+        <span data-icon="bar-chart"></span><span>Analytics</span>
+      </button>
+      <button class="dock-btn" data-action="open-more-sheet"><span data-icon="menu"></span><span>More</span></button>
+    </nav>
+
+    <!-- Modal & Confirm & Toast Roots -->
+    <div id="modal-root" class="hidden"></div>
+    <div id="confirm-root" class="hidden"></div>
+    <div id="wait-root" class="wait-wrap"></div>
+    <div id="toast-root" class="toast-wrap" role="status"></div>
+
+    <div id="sync-chip" hidden></div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

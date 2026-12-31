@@ -1,0 +1,242 @@
+/* Tables as cards on phones. */
+/* A 'stack' table is still a table on wider screens: without this it picks up
+   the general .stack column layout from surfaces.css, and its headings stop lining
+   up with their columns. */
+table.stack {
+  display: table;
+}
+
+/* Inventory stock buttons: -5 -1 amount +1 +5 on one line. */
+.stock-adj {
+  flex-wrap: nowrap;
+}
+.stock-amount {
+  min-width: 78px;
+  text-align: center;
+  font-weight: 700;
+}
+@media (max-width: 767px) {
+  /* The "Stock" label goes on its own line and the buttons fill the card
+     width under it, so +5 never runs off a narrow phone. */
+  table.stack tbody td.stock-cell {
+    flex-wrap: wrap;
+  }
+  td.stock-cell .stock-adj {
+    width: 100%;
+    justify-content: space-between;
+  }
+  td.stock-cell .stock-amount {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* Phones: tables become a stack of cards, one per row, each value labelled
+   with its column name (labels are filled in by ui/tables.ts). */
+@media (max-width: 767px) {
+  table.stack,
+  table.stack tbody,
+  table.stack tr,
+  table.stack td {
+    display: block;
+    width: 100%;
+  }
+  table.stack thead {
+    display: none;
+  }
+  table.stack tr {
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    background: var(--inset);
+    padding: 6px 12px;
+    margin-bottom: 10px;
+  }
+  table.stack tbody td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 0;
+    border: none;
+    text-align: right;
+    min-width: 0;
+  }
+  table.stack td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    text-align: left;
+    font-size: var(--fs-label);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  table.stack td:first-child {
+    font-size: var(--fs-heading);
+    justify-content: flex-start;
+    text-align: left;
+    border-bottom: 1px solid var(--border-soft);
+    padding-bottom: 8px;
+    margin-bottom: 2px;
+  }
+  table.stack td:first-child::before,
+  table.stack td[data-label='']::before {
+    display: none;
+  }
+  table.stack tbody tr:hover {
+    background: var(--inset);
+  }
+  .table-wrap:has(table.stack) {
+    overflow: visible;
+  }
+  .card:has(> .table-wrap > table.stack) {
+    background: none;
+    border: none;
+    box-shadow: none;
+  }
+  table.stack.cstage .cs-hide {
+    display: flex;
+  }
+  table.stack.cstage .cs-show {
+    display: none;
+  }
+  table.stack td.empty-state {
+    display: block;
+    text-align: center;
+  }
+  /* Save buttons stay in view at the bottom of long forms. */
+  .modal-body .modal-foot {
+    position: sticky;
+    bottom: -20px;
+    margin: 8px -20px -20px;
+    padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: #150f27;
+    border-top: 1px solid var(--border-soft);
+    z-index: 2;
+  }
+  .modal-foot .btn {
+    min-height: 48px;
+    flex: 1;
+    justify-content: center;
+  }
+  /* Two photos side by side become a swipe on phones. */
+  .swipe-pair {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 12px;
+  }
+  .swipe-pair > * {
+    flex: 0 0 88%;
+    scroll-snap-align: center;
+  }
+}
+
+/* Phones: summary cards as a compact strip, so the list starts on the first screen. */
+@media (max-width: 767px) {
+  .grid-3:has(> .kpi-card),
+  .grid-4:has(> .kpi-card),
+  .grid-2:has(> .kpi-card) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .grid-2:has(> .kpi-card) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .kpi-card:has(> .kpi-top) {
+    padding: 10px 12px;
+    min-height: 0;
+  }
+  .kpi-card > .kpi-top {
+    font-size: var(--fs-label);
+    letter-spacing: 0.06em;
+  }
+  .kpi-card > .kpi-top svg {
+    display: none;
+  }
+  .kpi-card > .kpi-val {
+    font-size: var(--fs-title);
+    margin: 4px 0 0;
+    line-height: 1.1;
+  }
+  .kpi-card > .kpi-sub {
+    display: none;
+  }
+
+  /* Filters: one row that scrolls sideways; each opens the phone's own picker. */
+  .row:has(> select.select-sm),
+  .row-between:has(> select.select-sm) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+  .row:has(> select.select-sm)::-webkit-scrollbar,
+  .row-between:has(> select.select-sm)::-webkit-scrollbar {
+    display: none;
+  }
+  .row > select.select-sm,
+  .row-between > select.select-sm {
+    flex: 0 0 auto;
+    max-width: 70vw;
+  }
+}
+
+@media (max-width: 767px) {
+  /* Room for the save-status chip at the top right. */
+  .main-content .page-title {
+    padding-right: 96px;
+  }
+  /* A fade at the right edge says the filter row scrolls. */
+  .row:has(> select.select-sm),
+  .row-between:has(> select.select-sm) {
+    mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+    padding-right: 28px;
+  }
+}
+
+/* Phones: batch codes stay on the left while the timeline scrolls. */
+@media (max-width: 767px) {
+  .gantt-label {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--surface, #0f0a1d);
+    box-shadow: 6px 0 8px -6px rgba(0, 0, 0, 0.6);
+  }
+  .gantt-label .btn-ghost {
+    white-space: nowrap;
+    font-size: var(--fs-label);
+  }
+  .gantt-label .pill {
+    display: none;
+  }
+}
+
+.confirm-details {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  color: var(--text);
+  font-size: var(--fs-body);
+  line-height: 1.45;
+}
+.confirm-details li + li {
+  margin-top: 6px;
+}
+
+.list-more-row {
+  display: flex;
+  justify-content: center;
+  padding: 12px 0 4px;
+}
+tr.list-more-row td {
+  text-align: center;
+  padding: 12px;
+}
+.list-more-count {
+  color: var(--muted);
+  font-weight: 400;
+  margin-left: 4px;
+}

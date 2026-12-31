@@ -1,0 +1,157 @@
+/* The batch window, warnings and changing several at once. */
+/* Batch window */
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--cyan-hi);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.dim {
+  color: var(--muted);
+}
+.trail {
+  margin-top: 6px;
+  font-size: var(--fs-label);
+  color: var(--muted);
+}
+.trail-step {
+  padding: 1px 4px;
+  color: var(--muted);
+}
+.trail-step.is-here {
+  color: var(--cyan-hi);
+}
+.col-card.col-progress {
+  background: rgba(20, 184, 166, 0.08);
+  border-color: rgba(20, 184, 166, 0.35);
+}
+.col-card.col-check,
+.col-card.col-overdue {
+  background: rgba(245, 158, 11, 0.1);
+  border-color: var(--amber-border);
+}
+.col-day {
+  font-size: var(--fs-label);
+  font-weight: 700;
+  color: #2dd4bf;
+}
+.col-check .col-day {
+  color: var(--amber-hi);
+}
+.col-overdue .col-day {
+  color: var(--red-hi);
+}
+.col-dates {
+  font-size: var(--fs-label);
+  color: var(--muted);
+  margin-top: 6px;
+}
+.batch-actions {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-soft);
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.batch-thumb {
+  width: 84px;
+  height: 64px;
+}
+
+/* Contamination warnings */
+.risk-card {
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: var(--fs-label);
+}
+.risk-card strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.risk-warn {
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid var(--amber-border);
+  color: var(--text);
+}
+.risk-warn strong {
+  color: var(--amber-hi);
+}
+.risk-source {
+  background: rgba(244, 63, 94, 0.08);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+}
+.risk-source > strong {
+  color: var(--red-hi);
+}
+.risk-list {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.risk-list li {
+  line-height: 1.45;
+}
+.risk-list .pill {
+  margin-left: 6px;
+}
+.risk-hint {
+  margin: 8px 0 0;
+  font-size: var(--fs-label);
+  color: var(--muted);
+}
+.risk-row strong {
+  color: var(--amber-hi);
+}
+
+/* Acting on several batches */
+.bulk-bar {
+  position: sticky;
+  /* Below the phone's header bar (about 57px with the safe area); 8px on a computer. */
+  top: calc(64px + env(safe-area-inset-top, 0px));
+  z-index: 25;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #1a1233;
+  border: 1px solid var(--cyan-hi);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+.bulk-bar strong {
+  margin-right: 4px;
+  font-size: var(--fs-body);
+}
+.bulk-bar .select {
+  width: auto;
+}
+.tick-col {
+  width: 36px;
+}
+.tick-col input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--cyan);
+  cursor: pointer;
+}
+@media (min-width: 600px) {
+  .bulk-bar {
+    top: 8px;
+  }
+}
+/* Batch codes stay on one line; a narrow table scrolls sideways instead. */
+.batch-table td.mono strong {
+  white-space: nowrap;
+}
+.batch-table tr.is-ticked td {
+  background: rgba(16, 185, 129, 0.07);
+}

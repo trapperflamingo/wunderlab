@@ -1,0 +1,189 @@
+/* The Vice City look on top of the basics. */
+::-webkit-scrollbar-track {
+  background: #07040e;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(124, 92, 210, 0.45);
+}
+.kpi-val,
+table,
+.mono,
+.gantt-tick,
+.nav-badge,
+.stepper-input {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Brand Logo & Sidebar */
+.brand-vice-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.brand-wordmark {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  background: linear-gradient(90deg, #ff2a85, #f472b6 54%, #22d3ee);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 10px rgba(255, 42, 133, 0.35));
+}
+.brand-sub {
+  font-size: var(--fs-label);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-family: var(--mono);
+  margin-top: 2px;
+}
+.sidebar {
+  background: linear-gradient(180deg, rgba(16, 11, 30, 0.97), rgba(10, 6, 20, 0.99));
+  border-right: 1px solid var(--border);
+}
+.nav-btn:hover {
+  background: rgba(124, 92, 210, 0.16);
+}
+.nav-btn.active {
+  background: linear-gradient(90deg, rgba(34, 211, 238, 0.2), rgba(34, 211, 238, 0.06));
+  color: var(--cyan-hi);
+  border-color: var(--cyan-border);
+  box-shadow: inset 3px 0 0 var(--cyan-hi);
+}
+.nav-badge {
+  background: rgba(124, 92, 210, 0.22);
+  color: var(--text);
+}
+.seg-toggle {
+  background: #07040f;
+  border-color: var(--border);
+}
+.seg-btn.active {
+  background: linear-gradient(135deg, #22d3ee, #0891b2);
+  color: #04131c;
+  box-shadow: var(--glow-cyan);
+}
+
+/* Buttons & Surfaces */
+.btn-primary {
+  background: linear-gradient(135deg, #22d3ee, #06b6d4);
+  color: #04131c;
+  box-shadow: var(--glow-cyan);
+}
+.btn-primary:hover {
+  background: linear-gradient(135deg, #67e8f9, #22d3ee);
+}
+.btn-secondary {
+  background: rgba(24, 17, 44, 0.9);
+  border-color: var(--border);
+}
+.btn-secondary:hover {
+  background: var(--card-hover);
+  border-color: rgba(34, 211, 238, 0.4);
+}
+.input,
+.select,
+.textarea {
+  background: #0a0616;
+  border-color: var(--border);
+}
+.input:focus,
+.select:focus,
+.textarea:focus {
+  border-color: var(--cyan-hi);
+  box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.16);
+}
+
+.card,
+.kpi-card {
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 24px rgba(3, 1, 10, 0.38);
+}
+.kpi-card {
+  background-image:
+    linear-gradient(rgba(124, 92, 210, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124, 92, 210, 0.08) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(24, 17, 44, 0.95), rgba(15, 10, 29, 0.98));
+  background-size:
+    22px 22px,
+    22px 22px,
+    100% 100%;
+}
+.kpi-val {
+  color: var(--cyan-hi);
+}
+.kpi-val.rose {
+  color: var(--red-hi);
+}
+.kpi-val.emerald {
+  color: var(--cyan-hi);
+}
+thead th {
+  background: rgba(11, 7, 22, 0.92);
+}
+tbody tr:hover {
+  background: rgba(124, 92, 210, 0.12);
+}
+.subtab.active {
+  background: var(--cyan-bg);
+  color: var(--cyan-hi);
+  border-color: var(--cyan-border);
+}
+.tree-root-box {
+  background: rgba(12, 8, 24, 0.86);
+}
+.tree-children {
+  border-left-color: rgba(34, 211, 238, 0.35);
+}
+.tree-children > .tree-node-wrap::before {
+  background: rgba(34, 211, 238, 0.35);
+}
+.tree-node.selected {
+  border-color: var(--cyan-hi);
+  box-shadow:
+    0 0 0 1px rgba(34, 211, 238, 0.35),
+    0 0 18px rgba(34, 211, 238, 0.16);
+}
+.cbar-fill {
+  background: linear-gradient(90deg, #06b6d4, #22d3ee);
+}
+.cbar-fill.hot {
+  background: linear-gradient(90deg, #dc2626, #f87171);
+}
+.photo-thumb-wrap {
+  background: #06040b;
+}
+.photo-card.selected {
+  border-color: var(--cyan-hi);
+  box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.35);
+}
+.photo-sel-badge {
+  background: var(--amber);
+  color: #1c1204;
+}
+.modal-head {
+  background: #100b1e;
+}
+.modal-box {
+  background: #150f27;
+  border-color: rgba(147, 112, 235, 0.4);
+}
+.toast {
+  background: #130d24;
+  border-color: var(--border);
+}
+.toast.success {
+  background: #07222b;
+  border-color: var(--cyan-border);
+  color: #a5f3fc;
+}
+.toast.error {
+  background: #2a0c0c;
+  border-color: var(--red-border);
+  color: #fecaca;
+}

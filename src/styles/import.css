@@ -1,0 +1,137 @@
+/* Spreadsheet import. */
+/* Spreadsheet import (ui/screens/import-modal.ts) */
+.imp-box {
+  max-width: 680px;
+}
+.imp-lead:focus {
+  outline: none; /* holds focus when a step opens, so it is read out */
+}
+.imp-sheet,
+.imp-mode,
+.imp-words,
+.imp-list,
+.imp-results {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  background: var(--inset);
+}
+.imp-sheet-head,
+.imp-sheet-line,
+.imp-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.imp-sheet-head .select {
+  width: auto;
+}
+.imp-name {
+  font-weight: 600;
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+.imp-box .dim {
+  font-weight: 400;
+  color: var(--muted);
+}
+.imp-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-label);
+  color: var(--muted);
+}
+.imp-status.ok {
+  color: var(--cyan-hi);
+}
+.imp-status.bad {
+  color: var(--red-hi);
+}
+.imp-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-soft);
+}
+.imp-field {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px 12px;
+  align-items: center;
+  font-size: var(--fs-body);
+}
+.imp-field > label {
+  overflow-wrap: anywhere;
+}
+.imp-pick {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+.imp-pick .select {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.imp-pick .imp-unit {
+  flex: 0 0 5rem;
+}
+.imp-eg {
+  font-size: var(--fs-label);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+@media (min-width: 600px) {
+  .imp-field {
+    grid-template-columns: 11rem minmax(0, 1fr);
+  }
+  .imp-eg {
+    grid-column: 2;
+  }
+}
+.imp-result span {
+  color: var(--muted);
+}
+.imp-box h4 {
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.imp-mode label,
+.export-tick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.imp-list ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 14rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  font-size: var(--fs-label);
+  color: var(--text);
+}
+.imp-list li {
+  overflow-wrap: anywhere;
+}
+.imp-list .mono {
+  color: var(--muted);
+}
+.imp-list.bad h4 {
+  color: var(--red-hi);
+}
+.imp-list.warn h4 {
+  color: var(--amber-hi);
+}

@@ -1,0 +1,183 @@
+/* Today, the batch log, stock buttons and small things on several screens. */
+.log-screen {
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.log-input {
+  min-height: 48px;
+  font-size: var(--fs-heading);
+  width: 100%;
+}
+.log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.log-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--inset);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.log-row span {
+  font-size: var(--fs-label);
+  color: var(--muted);
+}
+.log-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.log-grid.four {
+  grid-template-columns: repeat(4, 1fr);
+}
+.log-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  padding: 8px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: #1a1233;
+  color: var(--text-strong);
+  font: 700 var(--fs-heading) inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+.log-btn:has(.file-pick:focus-visible) {
+  outline: 2px solid var(--cyan-hi);
+  outline-offset: 2px;
+}
+.log-btn.on {
+  border-color: var(--cyan-hi);
+  background: var(--cyan-bg);
+}
+.log-btn.bad {
+  border-color: rgba(244, 63, 94, 0.5);
+  background: rgba(244, 63, 94, 0.12);
+}
+.log-btn.narrow {
+  min-height: 48px;
+  padding: 0 18px;
+}
+.log-row.on {
+  border-color: var(--cyan-hi);
+}
+#lab-chooser {
+  position: fixed;
+  inset: 0;
+  z-index: 100001;
+  overflow: auto;
+  padding: 48px 20px;
+  background: #0b0914;
+  color: #f4eefe;
+}
+body:not(.has-sync) .sync-only {
+  display: none !important;
+}
+body:not(.shared-labs) .shared-only {
+  display: none !important;
+}
+#load-veil[hidden] {
+  display: none;
+}
+#load-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  text-align: center;
+  background: #0b0914;
+  color: #f4eefe;
+  font:
+    600 var(--fs-heading) system-ui,
+    sans-serif;
+}
+#sync-chip {
+  position: fixed;
+  right: 10px;
+  top: calc(64px + env(safe-area-inset-top));
+  z-index: 9000;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #2b1d05;
+  border: 1px solid #f5a524;
+  color: #ffd27a;
+  font:
+    600 var(--fs-label) system-ui,
+    sans-serif;
+  pointer-events: none;
+}
+#sync-chip[hidden] {
+  display: none;
+}
+/* Beside the rail, clear of the page's buttons at the top right. */
+@media (min-width: 600px) {
+  #sync-chip {
+    top: auto;
+    right: auto;
+    left: calc(var(--rail-w) + 12px);
+    bottom: 12px;
+  }
+  body[data-rail='overlay'] #sync-chip {
+    left: calc(min(16.5rem + env(safe-area-inset-left, 0px), 88vw) + 12px);
+  }
+}
+
+/* Today (phone home screen) */
+.today-screen {
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.quick-btn {
+  flex-direction: column;
+  gap: 6px;
+  min-height: 76px;
+  font-size: var(--fs-label);
+}
+.today-low {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border-color: var(--amber-border);
+}
+.today-low span {
+  font-size: var(--fs-label);
+  color: var(--muted);
+}
+.photo-camera-btn {
+  width: 100%;
+  justify-content: center;
+  min-height: 48px;
+}
+@media (min-width: 768px) {
+  .photo-camera-btn {
+    display: none;
+  }
+}
