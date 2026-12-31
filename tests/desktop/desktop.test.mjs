@@ -465,10 +465,12 @@ await check('a restore stopped part way leaves the lab as it was', async () => {
   await d.manage().setTimeouts({ script: 60000 });
   const before = [count('batches'), count('photos'), count('strains')];
   assert.ok(before[0] > 0 && before[0] !== 40 && before[1] > 0);
+  const had = readdirSync(photoDir).length;
   await replaceWith(d, 300);
-  await sleep(1500);
+  while (readdirSync(photoDir).length < had + 5) await sleep(20); // the first photos are in
   spawnSync('pkill', ['-KILL', '-x', 'wunderlab']);
   assert.ok(await untilClosed(5));
+  assert.ok(readdirSync(photoDir).length < had + 300, 'cut short');
   assert.deepEqual([count('batches'), count('photos'), count('strains')], before);
   await d.quit().catch(() => {});
 });

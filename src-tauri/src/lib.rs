@@ -29,9 +29,10 @@ pub struct AppState {
 }
 
 pub fn random_hex(bytes: usize) -> String {
-    use rand::RngCore;
+    use rand::TryRng;
     let mut b = vec![0u8; bytes];
-    rand::rngs::OsRng.fill_bytes(&mut b);
+    // Straight from the system. Without it nothing secret can be made, so stop.
+    rand::rngs::SysRng.try_fill_bytes(&mut b).expect("the system gave no random numbers");
     hex::encode(b)
 }
 

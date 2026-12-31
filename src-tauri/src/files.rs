@@ -20,6 +20,13 @@ pub(crate) fn safe_name(name: &str) -> bool {
         && !name.starts_with('.')
 }
 
+/// Named from a hash of the id, so different ids never share a file. Saved labs
+/// hold these names: they must never come out differently.
+fn photo_name(id: &str, ext: &str) -> String {
+    use sha2::{Digest, Sha256};
+    format!("p{}.{ext}", &hex::encode(Sha256::digest(id.as_bytes()))[..32])
+}
+
 /// Saves a photo sent as a data: URL. Returns the stored file name.
 #[tauri::command]
 pub async fn save_photo(state: tauri::State<'_, AppState>, id: String, data_url: String) -> Result<String, String> {
@@ -35,9 +42,7 @@ pub async fn save_photo(state: tauri::State<'_, AppState>, id: String, data_url:
     if id.is_empty() {
         return Err("bad photo id".into());
     }
-    // Named from a hash of the id, so different ids never share a file.
-    use sha2::{Digest, Sha256};
-    let name = format!("p{}.{ext}", &hex::encode(Sha256::digest(id.as_bytes()))[..32]);
+    let name = photo_name(&id, ext);
     write_whole(&state.data_dir.join("photos").join(&name), &bytes)?;
     Ok(name)
 }
@@ -343,6 +348,11 @@ pub async fn clean_photo_files(state: tauri::State<'_, AppState>) -> Result<usiz
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn photo_names_stay_the_same_across_versions() {
+        assert_eq!(photo_name("pho_1", "jpg"), "paa09269960144f45a2f5dfcc4e8bc1c2.jpg");
+    }
 
     #[test]
     fn backups_keep_each_photo_once_and_bring_it_back() {

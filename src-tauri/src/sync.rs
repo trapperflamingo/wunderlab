@@ -84,8 +84,8 @@ fn now_ms() -> u64 {
 }
 
 fn new_code(p: &mut Pairing) {
-    use rand::Rng;
-    p.code = format!("{:06}", rand::rngs::OsRng.gen_range(0..1_000_000));
+    use rand::{rand_core::UnwrapErr, rngs::SysRng, RngExt};
+    p.code = format!("{:06}", UnwrapErr(SysRng).random_range(0..1_000_000));
     p.expires_ms = now_ms() + CODE_MINUTES * 60_000;
     p.failures.clear();
     p.wrong_total = 0;
@@ -405,8 +405,10 @@ fn route(ctx: &Ctx, head: &Head, body: &[u8]) -> Result<Reply, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::time::Duration;
     use crate::store::Store;
+    use std::io::{Read, Write};
+    use std::net::TcpStream;
+    use std::time::Duration;
 
     /// What the phone app must do: accept exactly the certificate whose
     /// fingerprint came from the computer's screen, and prove it holds the key.
@@ -451,25 +453,62 @@ mod tests {
         }
     }
 
-    fn phone(fingerprint: &str) -> ureq::Agent {
-        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
-        let config = rustls::ClientConfig::builder_with_provider(provider.clone())
-            .with_protocol_versions(&[&rustls::version::TLS13])
-            .unwrap()
-            .dangerous()
-            .with_custom_certificate_verifier(Arc::new(Pinned(fingerprint.into(), provider)))
-            .with_no_client_auth();
-        ureq::AgentBuilder::new().tls_config(Arc::new(config)).timeout(Duration::from_secs(8)).build()
+    /// The phone's side of a connection: one request each, as plain as it gets.
+    struct Phone {
+        address: String,
+        tls: Arc<rustls::ClientConfig>,
+    }
+
+    impl Phone {
+        fn new(address: &str, fingerprint: &str) -> Phone {
+            let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
+            let tls = rustls::ClientConfig::builder_with_provider(provider.clone())
+                .with_protocol_versions(&[&rustls::version::TLS13])
+                .unwrap()
+                .dangerous()
+                .with_custom_certificate_verifier(Arc::new(Pinned(fingerprint.into(), provider)))
+                .with_no_client_auth();
+            Phone { address: address.into(), tls: Arc::new(tls) }
+        }
+
+        fn connect(&self) -> rustls::StreamOwned<rustls::ClientConnection, TcpStream> {
+            let tcp = TcpStream::connect(&self.address).unwrap();
+            tcp.set_read_timeout(Some(Duration::from_secs(8))).unwrap();
+            let conn = rustls::ClientConnection::new(self.tls.clone(), "wunderlab.local".try_into().unwrap()).unwrap();
+            rustls::StreamOwned::new(conn, tcp)
+        }
+
+        /// The answer's status and body, or why there was none.
+        fn ask(&self, method: &str, path: &str, token: Option<&str>, body: &[u8]) -> Result<(u16, Vec<u8>), String> {
+            let mut tls = self.connect();
+            let auth = token.map(|t| format!("Authorization: Bearer {t}\r\n")).unwrap_or_default();
+            let head = format!(
+                "{method} {path} HTTP/1.1\r\nHost: x\r\n{auth}Content-Length: {}\r\nConnection: close\r\n\r\n",
+                body.len()
+            );
+            tls.write_all(head.as_bytes()).map_err(err)?;
+            // The computer may refuse, and answer, before it has read it all.
+            let _ = tls.write_all(body).and_then(|_| tls.flush());
+            let mut all = vec![];
+            let end = tls.read_to_end(&mut all);
+            let split = all.windows(4).position(|w| w == b"\r\n\r\n").ok_or(format!("no answer: {end:?}"))?;
+            let head = String::from_utf8_lossy(&all[..split]).to_ascii_lowercase();
+            let status = head.split(' ').nth(1).and_then(|s| s.parse().ok()).ok_or("no status")?;
+            let length = head.lines().find_map(|l| l.strip_prefix("content-length: ")?.parse::<usize>().ok());
+            let body = all.split_off(split + 4);
+            assert_eq!(length, Some(body.len()), "the whole answer");
+            Ok((status, body))
+        }
     }
 
     struct Desk {
-        base: String,
+        address: String,
         store: SharedStore,
         pairing: Arc<Mutex<Pairing>>,
         events: Arc<Mutex<Vec<String>>>,
         dir: PathBuf,
         fingerprint: String,
-        agent: ureq::Agent,
+        phone: Phone,
         running: Option<Running>,
     }
 
@@ -487,8 +526,9 @@ mod tests {
         let notify: Notify = Arc::new(move |e, _| ev.lock().unwrap().push(e.to_string()));
         let running = serve(listener, &id, store.clone(), dir.join("photos"), pairing.clone(), notify, limits).unwrap();
         let fingerprint = id.fingerprint();
-        let agent = phone(&fingerprint);
-        Desk { base: format!("https://127.0.0.1:{port}"), store, pairing, events, dir, fingerprint, agent, running: Some(running) }
+        let address = format!("127.0.0.1:{port}");
+        let phone = Phone::new(&address, &fingerprint);
+        Desk { address, store, pairing, events, dir, fingerprint, phone, running: Some(running) }
     }
 
     fn setup() -> Desk {
@@ -496,24 +536,15 @@ mod tests {
     }
 
     impl Desk {
-        fn send(&self, r: Result<ureq::Response, ureq::Error>) -> (u16, Value) {
-            match r {
-                Ok(res) => (res.status(), res.into_json().unwrap()),
-                Err(ureq::Error::Status(code, res)) => (code, res.into_json().unwrap_or(Value::Null)),
-                Err(e) => panic!("{e}"),
-            }
-        }
-        fn auth(r: ureq::Request, token: Option<&str>) -> ureq::Request {
-            match token {
-                Some(t) => r.set("Authorization", &format!("Bearer {t}")),
-                None => r,
-            }
+        fn json(&self, method: &str, path: &str, token: Option<&str>, body: &[u8]) -> (u16, Value) {
+            let (status, body) = self.phone.ask(method, path, token, body).unwrap();
+            (status, serde_json::from_slice(&body).unwrap_or(Value::Null))
         }
         fn post(&self, path: &str, token: Option<&str>, body: Value) -> (u16, Value) {
-            self.send(Self::auth(self.agent.post(&format!("{}{path}", self.base)), token).send_json(body))
+            self.json("POST", path, token, body.to_string().as_bytes())
         }
         fn get(&self, path: &str, token: Option<&str>) -> (u16, Value) {
-            self.send(Self::auth(self.agent.get(&format!("{}{path}", self.base)), token).call())
+            self.json("GET", path, token, &[])
         }
         fn code(&self) -> String {
             self.pairing.lock().unwrap().code.clone()
@@ -523,35 +554,35 @@ mod tests {
             assert_eq!(status, 200);
             body["token"].as_str().unwrap().to_string()
         }
-        fn address(&self) -> &str {
-            self.base.trim_start_matches("https://")
-        }
     }
 
     #[test]
     fn a_phone_refuses_a_computer_with_another_key() {
         let (real, impostor) = (setup(), setup());
-        let agent = phone(&real.fingerprint);
-        assert!(agent.get(&format!("{}/v1/hello", real.base)).call().is_ok());
-        let r = agent.post(&format!("{}/v1/pair", impostor.base)).send_json(json!({"code": real.code()}));
-        assert!(matches!(r, Err(ureq::Error::Transport(_))));
+        let ask = |address: &str| Phone::new(address, &real.fingerprint).ask("GET", "/v1/hello", None, &[]);
+        assert_eq!(ask(&real.address).unwrap().0, 200);
+        assert!(ask(&impostor.address).unwrap_err().contains("not the paired computer"));
     }
 
     #[test]
     fn nothing_is_answered_without_encryption() {
         let d = setup();
-        let r = ureq::get(&format!("http://{}/v1/hello", d.address())).timeout(Duration::from_secs(5)).call();
-        assert!(matches!(r, Err(ureq::Error::Transport(_))));
+        let mut tcp = TcpStream::connect(&d.address).unwrap();
+        tcp.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+        tcp.write_all(b"GET /v1/hello HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n").unwrap();
+        let mut got = vec![];
+        let _ = tcp.read_to_end(&mut got);
+        let got = String::from_utf8_lossy(&got);
+        assert!(!got.contains("HTTP/") && !got.contains("wunderlab"), "{got}");
     }
 
     #[test]
     fn stalled_connections_are_dropped_and_cannot_block_sync() {
-        use std::io::{Read, Write};
         let short = Duration::from_millis(700);
         let d = setup_with(Limits { handshake: short, headers: short, body_gap: short, connection: Duration::from_secs(20) });
         // Takes every place this address may have, and sends nothing.
         let mut held: Vec<_> =
-            (0..listen::MAX_PER_ADDRESS).map(|_| std::net::TcpStream::connect(d.address()).unwrap()).collect();
+            (0..listen::MAX_PER_ADDRESS).map(|_| TcpStream::connect(&d.address).unwrap()).collect();
         std::thread::sleep(Duration::from_millis(1500));
         for c in &mut held {
             c.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
@@ -559,20 +590,8 @@ mod tests {
         }
         d.pair();
         // The same after encryption is agreed: half a header, half a body, and then silence.
-        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
-        let config = Arc::new(
-            rustls::ClientConfig::builder_with_provider(provider.clone())
-                .with_protocol_versions(&[&rustls::version::TLS13])
-                .unwrap()
-                .dangerous()
-                .with_custom_certificate_verifier(Arc::new(Pinned(d.fingerprint.clone(), provider)))
-                .with_no_client_auth(),
-        );
         for text in ["GET /v1/hello HTTP/1.1\r\nHost", "POST /v1/pair HTTP/1.1\r\nHost: x\r\nContent-Length: 3000\r\n\r\n{", ""] {
-            let tcp = std::net::TcpStream::connect(d.address()).unwrap();
-            tcp.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
-            let conn = rustls::ClientConnection::new(config.clone(), "wunderlab.local".try_into().unwrap()).unwrap();
-            let mut tls = rustls::StreamOwned::new(conn, tcp);
+            let mut tls = d.phone.connect();
             tls.write_all(text.as_bytes()).unwrap();
             tls.flush().unwrap();
             let began = std::time::Instant::now();
@@ -590,7 +609,26 @@ mod tests {
         assert_eq!(d.get("/v1/changes?since=0", Some(&token)).0, 200);
         d.running = None;
         std::thread::sleep(Duration::from_millis(300));
-        assert!(d.agent.get(&format!("{}/v1/hello", d.base)).call().is_err());
+        assert!(TcpStream::connect(&d.address).is_err());
+    }
+
+    #[test]
+    fn stored_keys_stay_the_same_across_versions() {
+        // Paired phones are known by this; a different result would shut them all out.
+        assert_eq!(hash("a-token"), "1f6076e3a47ba1ded08025ffe06e57af217c14f9407f33fba50f99b1c7019387");
+    }
+
+    #[test]
+    fn pairing_codes_are_six_digits_and_spread_out() {
+        let mut p = Pairing::default();
+        let codes: std::collections::HashSet<String> = (0..500)
+            .map(|_| {
+                new_code(&mut p);
+                assert!(p.code.len() == 6 && p.code.bytes().all(|b| b.is_ascii_digit()));
+                p.code.clone()
+            })
+            .collect();
+        assert!(codes.len() > 490 && random_hex(32) != random_hex(32) && random_hex(32).len() == 64);
     }
 
     #[test]
@@ -607,20 +645,17 @@ mod tests {
         let (status, _) = d.post("/v1/pair", None, json!({"code": "x".repeat(MAX_PAIR_BODY)}));
         assert_eq!(status, 400);
         // Without pairing, a large upload is refused before it is read.
-        let r = d.agent.put(&format!("{}/v1/photos/a.jpg", d.base)).send_bytes(&[0; 1000]);
-        assert!(matches!(r, Err(ureq::Error::Status(401, _))));
+        assert_eq!(d.phone.ask("PUT", "/v1/photos/a.jpg", None, &[0; 1000]).unwrap().0, 401);
     }
 
     #[test]
     fn a_photo_travels_both_ways() {
         let d = setup();
-        let bearer = format!("Bearer {}", d.pair());
-        let url = format!("{}/v1/photos/pa.jpg", d.base);
+        let token = d.pair();
         let picture: Vec<u8> = (0..3_000_000u32).map(|n| n as u8).collect();
-        d.agent.put(&url).set("Authorization", &bearer).send_bytes(&picture).unwrap();
+        assert_eq!(d.phone.ask("PUT", "/v1/photos/pa.jpg", Some(&token), &picture).unwrap().0, 200);
         assert_eq!(std::fs::read(d.dir.join("photos/pa.jpg")).unwrap(), picture);
-        let mut back = vec![];
-        std::io::Read::read_to_end(&mut d.agent.get(&url).set("Authorization", &bearer).call().unwrap().into_reader(), &mut back).unwrap();
+        let (_, back) = d.phone.ask("GET", "/v1/photos/pa.jpg", Some(&token), &[]).unwrap();
         assert!(back == picture);
     }
 
@@ -704,7 +739,8 @@ mod tests {
     fn photo_names_cannot_leave_the_folder() {
         let d = setup();
         let token = d.pair();
-        let r = d.agent.get(&format!("{}/v1/photos/..%2F..%2Fetc%2Fpasswd", d.base)).set("Authorization", &format!("Bearer {token}")).call();
-        assert!(matches!(r, Err(ureq::Error::Status(400, _)) | Err(ureq::Error::Status(404, _))));
+        for path in ["/v1/photos/..%2F..%2Fetc%2Fpasswd", "/v1/photos/../../../../etc/passwd", "/v1/photos/.hidden"] {
+            assert!(matches!(d.get(path, Some(&token)).0, 400 | 404), "{path}");
+        }
     }
 }
