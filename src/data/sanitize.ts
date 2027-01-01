@@ -1,3 +1,4 @@
+import { CLOCK_SLACK_MS } from '../core/edit-time';
 import { ALL_STORES } from '../core/types';
 import type { BaseRecord, StoreName } from '../core/types';
 import { cleanTyped } from '../core/measure';
@@ -8,7 +9,7 @@ const SAFE_IMG =
 const NUMERIC_KEYS =
   /^(generation|flush_number|colonization_days_est|fruiting_days_est|colonization_pct|stock_qty|base_qty|delta|cost_per_unit|reorder_threshold|material_cost|dry_weight_g|wet_weight_g|water_ml|units_per_run|minutes|transfer_count|every|qty|cost|flush)$/;
 const ENUM_KEYS =
-  /^(status|stage|category|kind|type|unit|unit_label|source|source_type|method|due|until|done_at|created_at|updated_at|taken_at|harvested_at|deleted_at|at)$/;
+  /^(status|stage|category|kind|type|unit|source_type|method|due|until|done_at|created_at|updated_at|taken_at|harvested_at|deleted_at|at)$/;
 // Values from storage or a file are cleaned before the app uses them.
 export function scrub(v: unknown, key: string): unknown {
   if (Array.isArray(v)) return v.map((x) => scrub(x, key));
@@ -24,13 +25,10 @@ export function scrub(v: unknown, key: string): unknown {
   if (key === 'data_url' || key === 'thumbnail_url') return SAFE_IMG.test(String(v)) ? v : '';
   if (key === 'id' || key === 'by' || /_(id|by)$/.test(key)) return SAFE_ID.test(String(v)) ? v : null;
   if (NUMERIC_KEYS.test(key)) return Number(v) || 0;
-  // "source" is free text on strains; the rest are short codes and dates.
+  // Short codes and dates. Free text stays as typed: every screen escapes it.
   if (ENUM_KEYS.test(key) && typeof v === 'string') return v.replace(/[<>"]/g, '');
   return v;
 }
-/** A device's clock can be a little off; an edit dated further ahead than this is a mistake. */
-export const CLOCK_SLACK_MS = 24 * 3600 * 1000;
-
 type Shape = {
   /** Text every such record has: '' when it is missing or something else. */
   text?: string[];
@@ -67,6 +65,13 @@ const isDay = (v: unknown): v is string => {
   const year = new Date(v.length === 10 ? v + 'T12:00:00' : v).getFullYear();
   return year > 1900 && year < 2200;
 };
+/** A time as the app writes them, 2026-12-31T09:45:00.000Z; '' when it isn't one or lies ahead. */
+function exactTime(v: unknown): string {
+  if (!isDay(v)) return '';
+  const t = Date.parse(v);
+  if (!Number.isFinite(t) || t >= Date.now() + CLOCK_SLACK_MS) return '';
+  return /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{3})?Z$/.test(v) ? v : new Date(t).toISOString();
+}
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
 /** Puts right the parts of a record that are not what they should be. Sound records come out as they went in. */
@@ -96,9 +101,14 @@ function mend(r: Record<string, unknown>, store: StoreName): void {
   for (const k of ['sterilization', 'custom']) if (r[k] !== undefined && r[k] !== null && !isObject(r[k])) delete r[k];
   if (isObject(r.custom))
     for (const [k, v] of Object.entries(r.custom)) if (v && typeof v === 'object') delete r.custom[k];
-  // Dated ahead of any clock: it would win over every later edit. Without a date the copy here is kept.
-  if (r.updated_at !== undefined && !(isDay(r.updated_at) && Date.parse(r.updated_at) < Date.now() + CLOCK_SLACK_MS))
-    delete r.updated_at;
+  // Edit times are compared as text, so all have the one form. Dated ahead of any clock, one
+  // would win over every later edit. Without a date the copy here is kept.
+  for (const k of ['updated_at', 'base_at'])
+    if (r[k] !== undefined) {
+      const at = exactTime(r[k]);
+      if (at) r[k] = at;
+      else delete r[k];
+    }
 }
 
 /** Records from storage or a file, cleaned. Entries too damaged to use are left out. */
@@ -119,7 +129,7 @@ export function scrubList(list: unknown, store: StoreName): BaseRecord[] {
       if (!inside) return [];
       // Shrunk to its id after 60 days: nothing to mend.
       if (!parts.pruned) parts.record = inside;
-      if (!isDay(parts.deleted_at) || Date.parse(parts.deleted_at) > Date.now() + CLOCK_SLACK_MS) parts.deleted_at = '';
+      parts.deleted_at = exactTime(parts.deleted_at);
     }
     mend(parts, store);
     return [out];

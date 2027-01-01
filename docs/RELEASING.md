@@ -15,6 +15,10 @@
    growers can download it, and the app tells those who allowed it to check.
    GitHub makes the version's tag at the same moment.
 
+**After updating Tauri**, check the names and addresses in
+`tools/appimage-tools.sh` against Tauri's own, and run a release to a draft. The
+build stops if a tool no longer has the fingerprint written there.
+
 Something wrong with the draft? Delete the draft, fix it, and run the
 workflow again. Once it is published, never replace its files: release a higher version.
 

@@ -86,6 +86,8 @@ function autoBackupDue() {
   if (!autoBackupKind() || !every || !hasLabData()) return false;
   const last = Date.parse(safeStorage.get(LAST_AUTO_KEY, '')) || 0;
   if (!last || photosNeverCopied()) return true;
+  // Dated ahead: the clock was wrong then, and waiting for that day would mean no backups.
+  if (last > Date.now() + 60000) return true;
   if (Date.now() - last < every) return false;
   return lastChangedMs() > last; // skip if nothing changed since the last backup
 }

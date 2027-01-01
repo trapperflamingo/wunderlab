@@ -1,4 +1,6 @@
 import type { Culture, Ingredient, InventoryItem, Recipe } from '../core/types';
+import { convertAmount, unitWord as unitOf } from '../core/cell-values';
+import { stockRound } from '../data/stock';
 import { stageKind } from './stages';
 import { todayISO } from '../core/format';
 import { batchStart, dayDiff } from './timeline';
@@ -136,41 +138,58 @@ export function unitWord(r: Recipe, n: number): string {
 export function recipeUnits(r: Recipe): number {
   return Math.max(1, Number(r.units_per_run) || 1);
 }
+/** An ingredient's amount in the unit its stock item is counted in; NaN when the two don't convert. */
+export function inStockUnit(ing: Ingredient, item: InventoryItem): number {
+  const from = ing.unit ? unitOf(ing.unit) || ing.unit : item.unit;
+  return convertAmount(Number(ing.qty) || 0, from, item.unit);
+}
 export function recipeRunCost(r: Pick<Recipe, 'ingredients'>): number {
   return (r.ingredients || []).reduce((sum: number, ing: Ingredient) => {
     const item = ing.item_id ? getInventory(ing.item_id) : null;
     const unitCost = item ? Number(item.cost_per_unit) || 0 : Number(ing.cost_per_unit) || 0;
-    return sum + unitCost * (Number(ing.qty) || 0);
+    // Counted in something that can't be converted: no price can be worked out.
+    return sum + unitCost * (item ? inStockUnit(ing, item) || 0 : Number(ing.qty) || 0);
   }, 0);
 }
 export function recipeUnitCost(r: Recipe): number {
   return recipeRunCost(r) / recipeUnits(r);
 }
-/** One ingredient's need for a run: either its stock item, or missing (the item was deleted). */
+/**
+ * One ingredient's need for a run, in its stock item's unit. Missing: the item was
+ * deleted, or (with `item`) is counted in something the recipe's unit doesn't convert to.
+ */
 export type RecipeNeed =
   | { missing: false; item: InventoryItem; item_id: string; qty: number; unit: string; short: number }
-  | { missing: true; item: null; item_id: string; qty: number; unit: string; short: number };
+  | { missing: true; item: InventoryItem | null; item_id: string; qty: number; unit: string; short: number };
 export function recipeNeeds(r: Recipe, batchCount: number): RecipeNeed[] {
   const runs = batchCount / recipeUnits(r);
+  // What earlier lines of the same item leave.
+  const left = new Map<string, number>();
   return (r.ingredients || [])
     .filter((ing: Ingredient) => ing.item_id && Number(ing.qty) > 0)
     .map((ing: Ingredient): RecipeNeed => {
       const item = getInventory(ing.item_id);
-      const qty = Number(((Number(ing.qty) || 0) * runs).toFixed(3));
       const id = String(ing.item_id);
-      if (!item) return { missing: true, item: null, item_id: id, qty, unit: ing.unit || '', short: qty };
+      const perRun = item ? inStockUnit(ing, item) : NaN;
+      const qty = stockRound((Number.isNaN(perRun) ? Number(ing.qty) || 0 : perRun) * runs);
+      if (!item || Number.isNaN(perRun))
+        return { missing: true, item: item || null, item_id: id, qty, unit: ing.unit || '', short: qty };
+      const has = left.get(id) ?? (Number(item.stock_qty) || 0);
+      left.set(id, Math.max(0, has - qty));
       return {
         missing: false,
         item,
         item_id: id,
         qty,
         unit: item.unit || ing.unit || '',
-        short: Math.max(0, qty - (Number(item.stock_qty) || 0)),
+        short: Math.max(0, stockRound(qty - has)),
       };
     });
 }
 export function fmtQty(q: number, unit: string): string {
-  return fmtNum(q, q < 10 && q % 1 ? 2 : 1) + ' ' + (unit || '');
+  // Small amounts keep enough places to show: 0.0004 kg, not 0 kg.
+  const places = q > 0 && q < 0.1 ? Math.min(6, 1 - Math.floor(Math.log10(q))) : q < 10 && q % 1 ? 2 : 1;
+  return fmtNum(q, places) + ' ' + (unit || '');
 }
 export function recipeStats(r: Recipe) {
   const list = state.batches.filter((b) => b.recipe_id === r.id);

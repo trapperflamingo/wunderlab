@@ -66,7 +66,9 @@ function isoToUTC(iso: string): number {
   return Date.UTC(+p[0] || 1970, (+p[1] || 1) - 1, +p[2] || 1);
 }
 export function addDaysISO(iso: string, n: number): string {
-  return new Date(isoToUTC(iso) + n * 86400000).toISOString().slice(0, 10);
+  // A hundred years either way: a damaged number must not stop a screen.
+  const days = Math.max(-36500, Math.min(36500, Number(n) || 0));
+  return new Date(isoToUTC(iso) + days * 86400000).toISOString().slice(0, 10);
 }
 export function dayDiff(a: string, b: string): number {
   return Math.round((isoToUTC(b) - isoToUTC(a)) / 86400000);

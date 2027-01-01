@@ -112,7 +112,8 @@ function whereHtml(kind: Kind, folder: string): SafeHtml {
         <div class="field-hint">
           Full-size photos are kept in a <b>wunderlab-photos</b> folder beside the backups; keep the two together. Pick
           a folder that syncs (OneDrive, iCloud Drive, Dropbox) or a USB drive to keep copies off this computer. Only
-          automatic backups are deleted when the limit is reached; exported files are kept.
+          automatic backups are deleted when the limit is reached, the oldest first and at most two at a time. Safety
+          backups, made before a restore, are counted apart. Exported files are kept.
         </div>
       </div>`
     : kind === 'device'

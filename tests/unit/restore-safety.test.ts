@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { planMerge } from '../../src/core/merge';
 import type { BaseRecord, LabData, StoreName } from '../../src/core/types';
 import { scrubList } from '../../src/data/sanitize';
-import { editTime, StoreDB } from '../../src/data/store';
+import { editTime } from '../../src/core/edit-time';
+import { StoreDB } from '../../src/data/store';
 import * as demo from '../../src/lab/demo-data';
 
 const DAY = 24 * 3600 * 1000;

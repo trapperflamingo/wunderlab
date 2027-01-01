@@ -103,7 +103,7 @@ export function usesDecimalComma(cells: RawCell[]): boolean {
   let comma = 0;
   let point = 0;
   for (const c of cells) {
-    if (typeof c !== 'string') continue;
+    if (typeof c !== 'string' || c.length > 100) continue;
     if (/\d,(\d{1,2}|\d{4,})(?!\d)/.test(c) || /\d\.\d{3},\d/.test(c)) comma++;
     if (/\d\.(\d{1,2}|\d{4,})(?!\d)/.test(c) || /\d,\d{3}\.\d/.test(c)) point++;
   }
@@ -121,7 +121,10 @@ export function parseAmount(c: RawCell | undefined, decimalComma = false): Amoun
   if (typeof c === 'number') return { v: c };
   if (c === null || c === undefined) return null;
   if (typeof c !== 'string') return undefined;
-  const t = c.replace(/[\u00a0\u202f]/g, ' ').trim();
+  // No amount is this long, and trying to read one would take very long.
+  if (c.length > 2000) return undefined;
+  const t = c.replace(/[\s\u00a0\u202f]+/g, ' ').trim();
+  if (t.length > 100) return undefined;
   if (!t || /^(-|–|—|n\/?a|none|\?)$/i.test(t)) return null;
   const m = /^[~≈]?\s*([$€£¥]?)\s*([-+]?[\d][\d.,' ]*|[-+]?[.,]\d+)\s*([^\d]*)$/.exec(t);
   if (!m) return undefined;

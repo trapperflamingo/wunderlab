@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { planStockRollup, stockCutoff } from '../../src/data/housekeeping';
 import { planMerge } from '../../src/core/merge';
-import type { StockEntry } from '../../src/core/types';
+import type { InventoryItem, StockEntry } from '../../src/core/types';
 
 const e = (id: string, item: string, delta: number, at: string): StockEntry =>
   ({ id, item_id: item, delta, at }) as StockEntry;
+
+const items = new Map([['inv', { id: 'inv', unit: 'g' } as InventoryItem]]);
 
 describe('stock log carry-forward', () => {
   const cutoff = stockCutoff(new Date('2026-12-18T12:00:00Z'));
@@ -17,7 +19,7 @@ describe('stock log carry-forward', () => {
     e('a3', 'inv', -4, '2026-07-01T00:00:00.000Z'),
     e('g1', 'gone', -3, '2026-01-01T00:00:00.000Z'),
   ];
-  const plan = planStockRollup(log, new Set(['inv']), cutoff);
+  const plan = planStockRollup(log, items, cutoff);
   it('adds old entries into one, keeps recent ones, and drops entries for deleted items', () => {
     expect(plan.add).toHaveLength(1);
     expect(plan.add[0]).toMatchObject({ id: 'stk_roll_inv_2026-06', delta: -3.5, rolled_before: cutoff });
@@ -25,7 +27,7 @@ describe('stock log carry-forward', () => {
   });
   it('is the same entry on every device, and running it again changes nothing', () => {
     const after = [plan.add[0], log[2]];
-    expect(planStockRollup(after, new Set(['inv']), cutoff)).toEqual({ add: [], remove: [] });
+    expect(planStockRollup(after, items, cutoff)).toEqual({ add: [], remove: [] });
   });
   it('an older transfer file does not count rolled-up entries twice', () => {
     const here = { stock_log: [plan.add[0], log[2]] };

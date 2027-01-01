@@ -10,6 +10,7 @@ import {
   STERILIZE,
   fmtQty,
   getRecipe,
+  inStockUnit,
   recipeNeeds,
   recipeRunCost,
   recipeStats,
@@ -21,6 +22,7 @@ import { flag, html, setHtml, type SafeHtml } from '../html';
 import { drawScreen } from '../draw';
 import { formatWeight } from '../../lab/units';
 import { getInventory } from '../../data/lookups';
+import { stockRound } from '../../data/stock';
 import { openModal } from '../feedback';
 import { svg } from '../icons';
 import { state } from '../../data/state';
@@ -115,6 +117,7 @@ export function renderRecipes(el: HTMLInputElement) {
 function recipeCardHtml(r: Recipe): SafeHtml {
   const needs = r.ingredients || [];
   const short = recipeNeeds(r, recipeUnits(r)).filter((n) => n.short > 0 && !n.missing);
+  const clash = recipeNeeds(r, recipeUnits(r)).filter((n) => n.missing && n.item);
   const ster: Partial<Recipe['sterilization']> = r.sterilization || {};
   return html`<div class="card card-pad cul-card" data-key="${r.id}">
     <div class="row-between u-top">
@@ -132,7 +135,7 @@ function recipeCardHtml(r: Recipe): SafeHtml {
         return html`<li>
           <span
             >${item ? item.name : ing.name || 'Ingredient'}${ing.item_id && !item && html` <em class="u-red u-upright">(removed from inventory)</em>`}</span
-          ><strong class="mono">${fmtQty(Number(ing.qty) || 0, (item ? item.unit : ing.unit) || '')}</strong>
+          ><strong class="mono">${fmtQty(Number(ing.qty) || 0, ing.unit || item?.unit || '')}</strong>
         </li>`;
       })}${Number(r.water_ml) > 0 && html`<li><span>Water</span><strong class="mono">${amountText(Number(r.water_ml), 'volume', r.typed?.water_ml)}</strong></li>`}
     </ul>
@@ -141,6 +144,13 @@ function recipeCardHtml(r: Recipe): SafeHtml {
       ${STERILIZE[ster.method || ''] || 'No sterilization'}${Number(ster.minutes) ? ', ' + ster.minutes + ' min' : ''}${ster.detail ? ' at ' + ster.detail : ''}
     </div>
     ${short.length > 0 && html`<div class="u-label u-amber u-mt-8">Not enough stock for a full run: ${short.map((n) => (n.item ? n.item.name : 'missing item')).join(', ')}</div>`}
+    ${
+      clash.length > 0 &&
+      html`<div class="u-label u-amber u-mt-8">
+        Not taken from stock until you edit the amount:
+        ${clash.map((n) => n.item!.name + ' is now counted in ' + n.item!.unit).join(', ')}
+      </div>`
+    }
     ${r.notes && html`<p class="u-lead-8 u-label u-muted u-keep-lines">${r.notes}</p>`}
     <div class="row cul-actions">
       <button class="btn btn-secondary btn-xs" data-action="open-recipe-modal" data-id="${r.id}">
@@ -155,6 +165,8 @@ function recipeCardHtml(r: Recipe): SafeHtml {
 export function ingredientRowHtml(ing: Partial<Ingredient>): SafeHtml {
   ing = ing || {};
   const item = ing.item_id ? getInventory(ing.item_id) : null;
+  // Shown in the unit the item is counted in now. One that doesn't convert has to be typed again.
+  const now = item && ing.qty !== undefined ? inStockUnit(ing as Ingredient, item) : Number(ing.qty);
   return html`<div class="rec-row${item ? ' is-inv' : ''}">
     <select class="select select-sm rec-item" aria-label="Ingredient">
       <option value="">Other (not in inventory)</option>
@@ -169,10 +181,10 @@ export function ingredientRowHtml(ing: Partial<Ingredient>): SafeHtml {
       type="number"
       inputmode="decimal"
       min="0"
-      step="0.001"
-      placeholder="Qty"
+      step="any"
+      placeholder="${item && Number.isNaN(now) && ing.qty !== undefined ? 'was ' + ing.qty + ' ' + ing.unit : 'Qty'}"
       aria-label="Quantity"
-      value="${ing.qty !== undefined ? String(ing.qty) : ''}"
+      value="${ing.qty !== undefined && !Number.isNaN(now) ? String(stockRound(now)) : ''}"
     /><span class="rec-unit mono">${item ? item.unit : ''}</span
     ><input
       class="input input-sm rec-unit-in"

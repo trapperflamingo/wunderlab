@@ -102,7 +102,10 @@ test('About gives the version, license and source; a report opens filled in on G
     return new URL(page.url());
   };
   expect((await opened('Get the source code')).href).toBe('https://github.com/trapperflamingo/wunderlab');
-  expect((await opened('Read the license')).pathname).toBe('/trapperflamingo/wunderlab/blob/main/LICENSE');
+  await desk.getByText('Read the licenses').click();
+  const licenses = await desk.locator('#modal-root textarea').inputValue();
+  for (const text of ['GNU AFFERO GENERAL PUBLIC LICENSE', 'Cole Bemis', 'Lucide Icons', 'fflate'])
+    expect(licenses).toContain(text);
   await desk.keyboard.press('Escape');
   await desk.locator('.sidebar [data-action=report-problem]').click();
   await desk.locator('#rp-note').fill('Adding a jar & lid');

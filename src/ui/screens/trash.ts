@@ -1,4 +1,5 @@
 import { modalHead } from '../components/form-parts';
+import { editTime } from '../../core/edit-time';
 import { formatDate } from '../../core/format';
 import { html } from '../html';
 import { loadState } from '../../data/load';
@@ -19,7 +20,7 @@ const TRASH_LABELS: Record<string, string> = {
   cultures: 'Culture',
   recipes: 'Recipe',
 };
-function recordName(rec: object): string {
+export function recordName(rec: object): string {
   const r = rec as Record<string, unknown>;
   return String(
     r.batch_code ||
@@ -33,7 +34,8 @@ function recordName(rec: object): string {
 }
 export function openTrashModal() {
   const list = StoreDB.mem.trash
-    .filter((t) => !t.undone && !t.pruned)
+    // A newer copy can have come back by a merge: there is nothing to restore then.
+    .filter((t) => !t.undone && !t.pruned && !StoreDB.list(t.store).some((r) => r.id === t.record?.id))
     .sort((a, b) => String(b.deleted_at).localeCompare(String(a.deleted_at)));
   openModal(
     html`${modalHead('Recently deleted')}
@@ -62,10 +64,12 @@ export function openTrashModal() {
 }
 export async function restoreFromTrash(id: string) {
   const t = StoreDB.mem.trash.find((x) => x.id === id);
-  if (!t || !TRASH_LABELS[t.store] || !t.record) return;
+  if (!t || !TRASH_LABELS[t.store] || !t.record || StoreDB.list(t.store).some((r) => r.id === t.record.id)) return;
   StoreDB.raw++;
   try {
-    await StoreDB.put(t.store, t.record);
+    // As edited after it was deleted, or the next merge would delete it again.
+    const last = [t.deleted_at, t.record.updated_at || ''].sort().pop();
+    await StoreDB.put(t.store, { ...t.record, updated_at: editTime(last) });
   } finally {
     StoreDB.raw--;
   }

@@ -182,3 +182,11 @@
   overflow-wrap: anywhere;
   user-select: text;
 }
+.licenses {
+  height: 60vh;
+  font-size: var(--fs-label);
+  white-space: pre-wrap;
+}
+body.locked {
+  cursor: progress;
+}

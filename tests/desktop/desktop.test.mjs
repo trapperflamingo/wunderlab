@@ -224,6 +224,14 @@ try {
     assert.equal(code, 0);
     assert.equal(await text(d, '#nav-photos-count'), '4', 'the first window carries on');
   });
+  await check('nor when the two cannot hear of each other', async () => {
+    const env = { ...process.env, XDG_DATA_HOME: dataHome, WEBKIT_DISABLE_DMABUF_RENDERER: '1' };
+    env.DBUS_SESSION_BUS_ADDRESS = 'unix:path=/nowhere';
+    const second = spawn(application, [], { env, stdio: 'ignore' });
+    const code = await Promise.race([new Promise((r) => second.on('exit', r)), sleep(15000).then(() => 'still open')]);
+    if (code === 'still open') second.kill();
+    assert.equal(code, 0);
+  });
   await check('a link to the source code leaves the app where it is', async () => {
     await click(d, '#sidebar-nav [data-action=open-about], .sidebar [data-action=open-about]');
     assert.match(await text(d, '#modal-root'), /Version \d/);
@@ -233,6 +241,12 @@ try {
     assert.equal(await d.getCurrentUrl(), before);
     assert.match(await text(d, '#modal-root'), /Get the source code/);
     assert.ok(!/not the project/.test(await text(d, '#toast-root')));
+    await click(d, '[data-action=open-licenses]');
+    await d.wait(async () => /^Licenses$/.test(await text(d, '#modal-root .modal-title')), 8000);
+    const licenses = await js(d, "return document.querySelector('#modal-root textarea').value");
+    for (const name of ['GNU AFFERO GENERAL PUBLIC LICENSE', 'Lucide', 'tauri ', 'rusqlite ', 'qrcodegen '])
+      assert.ok(licenses.includes(name), name);
+    await shot(d, '6b-licenses');
     await click(d, '#modal-root [data-action=close-modal]');
   });
   await check('batch log works', async () => {

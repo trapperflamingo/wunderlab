@@ -169,6 +169,10 @@ pub fn run() {
                 let _ = std::fs::set_permissions(&data_dir, std::fs::Permissions::from_mode(0o700));
             }
             std::fs::create_dir_all(data_dir.join("backups"))?;
+            if !only_one(&data_dir) {
+                eprintln!("WunderLab is already open.");
+                std::process::exit(0);
+            }
             let session = problems::Session {
                 crashed: problems::started(&data_dir).into(),
                 opened: now_iso(),
@@ -240,6 +244,25 @@ pub fn run() {
                 problems::closed(&state.data_dir);
             }
         });
+}
+
+/// Whether this is the only WunderLab using the lab. The single-instance plugin
+/// sees to that, but needs a session bus; this also works without one. The
+/// system lets go of the lock when the app ends, however it ends.
+fn only_one(data_dir: &std::path::Path) -> bool {
+    let Ok(file) = std::fs::File::create(data_dir.join("in-use.lock")) else { return true };
+    // One that is just closing gets a moment.
+    for _ in 0..20 {
+        match file.try_lock() {
+            Err(std::fs::TryLockError::WouldBlock) => std::thread::sleep(std::time::Duration::from_millis(200)),
+            _ => {
+                // Held until the app ends. A disk that can't lock is left at that.
+                std::mem::forget(file);
+                return true;
+            }
+        }
+    }
+    false
 }
 
 /// Logging out or shutting down asks programs to stop. Close properly then, so

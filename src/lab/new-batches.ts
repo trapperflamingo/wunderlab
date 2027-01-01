@@ -2,9 +2,10 @@
 // only read what was typed and say what happened.
 import { todayISO } from '../core/format';
 import { uid } from '../core/ids';
-import type { Batch, Task } from '../core/types';
+import type { Batch, InventoryItem, Task } from '../core/types';
 import { byMe } from '../data/lab-access';
 import { ownCopy } from '../data/memory';
+import { stockRound } from '../data/stock';
 import { StoreDB } from '../data/store';
 import { takenCodes, uniqueCode } from './batch-codes';
 import { codeAt } from './code-format';
@@ -82,13 +83,13 @@ async function takeMaterials(batches: Batch[], source: BatchSource): Promise<boo
   }
   if (!source.useStock) return false;
   const used = inStock(recipeNeeds(recipe, batches.length));
-  await StoreDB.bulkPut(
-    'inventory_items',
-    used.map((n) => ({
-      ...n.item,
-      stock_qty: Number(Math.max(0, (Number(n.item.stock_qty) || 0) - n.qty).toFixed(3)),
-    })),
-  );
+  // One item can be on several lines of a recipe.
+  const left = new Map<string, InventoryItem>();
+  for (const n of used) {
+    const item = left.get(n.item_id) || n.item;
+    left.set(n.item_id, { ...item, stock_qty: Math.max(0, stockRound((Number(item.stock_qty) || 0) - n.qty)) });
+  }
+  await StoreDB.bulkPut('inventory_items', [...left.values()]);
   return used.length > 0;
 }
 

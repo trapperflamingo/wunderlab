@@ -50,6 +50,21 @@ function draw(): void {
   bar.setAttribute('aria-label', now.label);
 }
 
+const TOUCHES = ['pointerdown', 'click', 'keydown', 'beforeinput', 'change', 'submit', 'drop', 'paste'];
+const ignore = (ev: Event) => {
+  ev.preventDefault();
+  ev.stopImmediatePropagation();
+};
+/** Ignores every press and key until the function it returns is called. */
+function lockScreen(): () => void {
+  TOUCHES.forEach((t) => window.addEventListener(t, ignore, true));
+  document.body.classList.add('locked');
+  return () => {
+    TOUCHES.forEach((t) => window.removeEventListener(t, ignore, true));
+    document.body.classList.remove('locked');
+  };
+}
+
 /** Lets the browser put the strip on screen before work that blocks it. */
 const painted = () => new Promise<void>((ok) => requestAnimationFrame(() => setTimeout(ok)));
 
@@ -57,11 +72,12 @@ const painted = () => new Promise<void>((ok) => requestAnimationFrame(() => setT
  * Runs `work` with the strip showing `label` ("Saving the workbook"). `button`
  * is off meanwhile. `size` is the number of records, for work that keeps the
  * browser too busy to draw: when large, the strip shows before it starts.
+ * `lock` is for work that changes the whole lab: nothing can be edited meanwhile.
  */
 export async function withWait<T>(
   label: string,
   work: (wait: Wait) => Promise<T>,
-  opts: { button?: Element | null; size?: number } = {},
+  opts: { button?: Element | null; size?: number; lock?: boolean } = {},
 ): Promise<T | undefined> {
   const button = opts.button as HTMLButtonElement | null | undefined;
   if (button?.getAttribute('aria-busy') === 'true') return undefined;
@@ -77,6 +93,7 @@ export async function withWait<T>(
     draw();
   };
   const timer = setTimeout(show, QUIET_MS);
+  const unlock = opts.lock ? lockScreen() : () => {};
   try {
     if ((opts.size || 0) > HEAVY) {
       show();
@@ -90,6 +107,7 @@ export async function withWait<T>(
       },
     });
   } finally {
+    unlock();
     clearTimeout(timer);
     running.splice(running.indexOf(me), 1);
     draw();

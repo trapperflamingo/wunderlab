@@ -13,8 +13,13 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  # Apart from the build, so nothing only the tests need can touch what is shipped.
+  test:
     if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/checks.yml
+
+  build:
+    needs: test
     runs-on: ubuntu-24.04
     # An older system on purpose: the app then also starts on older Linux versions.
     container: ubuntu:22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f
@@ -36,7 +41,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version: 22.23.5
           package-manager-cache: false
       # Stops here when nothing was written about this version.
       - id: version
@@ -45,12 +50,15 @@ jobs:
           echo "tag=v$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
       - name: Install Rust
         run: |
-          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          curl --proto '=https' --tlsv1.2 -sSfO https://static.rust-lang.org/rustup/archive/1.29.4/x86_64-unknown-linux-gnu/rustup-init
+          echo 'dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13  rustup-init' | sha256sum --check
+          chmod +x rustup-init
+          ./rustup-init -y --no-modify-path --default-toolchain none
+          rm rustup-init
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
       - run: npm ci
-      - run: npm test
-      - run: cargo test --locked
-        working-directory: src-tauri
+      - name: Get the packing tools, checked
+        run: echo "LDAI_RUNTIME_FILE=$(tools/appimage-tools.sh)" >> "$GITHUB_ENV"
       - run: npx tauri build -- --locked
         env:
           APPIMAGE_EXTRACT_AND_RUN: '1' # this container can't mount AppImages

@@ -7,6 +7,27 @@ import { openModal } from '../feedback';
 import { versionWaiting } from '../updates';
 import { html } from '../html';
 
+/** WunderLab's license and those of all it is built from (tools/notices.mjs), which works offline. */
+export async function openLicensesModal(): Promise<void> {
+  const res = await fetch('licenses.txt').catch(() => null);
+  const text = res?.ok ? await res.text() : '';
+  openModal(
+    html`${modalHead('Licenses')}
+      <div class="modal-body">
+        ${
+          text.includes('GNU AFFERO')
+            ? html`<textarea class="textarea mono licenses" readonly aria-label="Licenses">${text}</textarea>`
+            : html`<p class="u-m-0">They could not be opened here. They are also with the source code:</p>
+                <div class="row u-gap-8 u-wrap">
+                  ${projectLink('/blob/main/LICENSE', 'WunderLab', 'btn-secondary')}
+                  ${projectLink('/blob/main/docs/THIRD-PARTY.md', 'Work by others', 'btn-secondary')}
+                </div>`
+        }
+      </div>`,
+    'lg',
+  );
+}
+
 export function openAboutModal(): void {
   const newer = versionWaiting();
   openModal(
@@ -27,8 +48,7 @@ export function openAboutModal(): void {
         </p>
         <div class="row u-gap-8 u-wrap">
           ${projectLink('', 'Get the source code', 'btn-primary')}
-          ${projectLink('/blob/main/LICENSE', 'Read the license', 'btn-secondary')}
-          ${projectLink('/blob/main/docs/THIRD-PARTY.md', 'Work by others', 'btn-secondary')}
+          <button type="button" class="btn btn-secondary btn-sm" data-action="open-licenses">Read the licenses</button>
         </div>
       </div>`,
   );

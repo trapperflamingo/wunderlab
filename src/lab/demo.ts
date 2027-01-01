@@ -1,11 +1,11 @@
-// Fills the lab with the demo records (demo-data.ts), replacing what is there.
+// Adds the demo records (demo-data.ts) to a lab that has none. Its settings and
+// Recently deleted stay.
 import { loadState } from '../data/load';
 import { safeStorage } from '../data/persist-bridge';
 import { SEEDED_KEY, StoreDB } from '../data/store';
 import * as demo from './demo-data';
 
 export async function seedDemoData(): Promise<void> {
-  await StoreDB.clearAll();
   await Promise.all([
     StoreDB.bulkPut('strains', demo.demoStrains()),
     StoreDB.bulkPut('cultures', demo.demoCultures()),

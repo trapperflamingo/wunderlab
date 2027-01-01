@@ -11,8 +11,15 @@ import { low, type Row } from './import-row';
 import type { ImportMode, ImportPlan, ImportStore, PlanRow } from './import-types';
 
 /** A short code from a species name: "Pleurotus ostreatus" → "PO", then "PO-2". */
-export function makeStrainCode(species: string, taken: (c: string) => boolean): string {
-  const words = species.replace(/\([^)]*\)/g, '').match(/[\p{L}\p{N}]+/gu) || ['S'];
+export function makeStrainCode(
+  species: string,
+  taken: (c: string) => boolean,
+  last = new Map<string, number>(),
+): string {
+  const words = species
+    .slice(0, 200)
+    .replace(/\([^)]*\)/g, '')
+    .match(/[\p{L}\p{N}]+/gu) || ['S'];
   const base = (
     words.length > 1
       ? words
@@ -22,7 +29,10 @@ export function makeStrainCode(species: string, taken: (c: string) => boolean): 
       : words[0].slice(0, 3)
   ).toUpperCase();
   let code = base;
-  for (let n = 2; taken(code); n++) code = base + '-' + n;
+  // Goes on from the last number given, or thousands of similar names take forever.
+  let n = last.get(base) || 1;
+  while (taken(code)) code = base + '-' + ++n;
+  last.set(base, n);
   return code;
 }
 
@@ -109,6 +119,8 @@ class Book<T extends BaseRecord> {
 }
 
 export class ImportRun {
+  /** The last number given to each strain code made from a name. */
+  readonly lastCode = new Map<string, number>();
   readonly plan: ImportPlan = {
     sheets: [],
     puts: { strains: [], cultures: [], batches: [], harvests: [], inventory_items: [] },
@@ -176,7 +188,7 @@ export class ImportRun {
     const s: Strain = {
       id: uid('str'),
       species: sp || name,
-      strain_code: isCode ? name : makeStrainCode(sp || name, taken),
+      strain_code: isCode ? name : makeStrainCode(sp || name, taken, this.lastCode),
       source: '',
       colonization_days_est: 14,
       fruiting_days_est: 10,

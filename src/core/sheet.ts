@@ -31,8 +31,11 @@ export interface Table {
 function csvCell(v: Cell, type: CellType): string {
   if (v === null || v === undefined || v === '') return '';
   let s = String(v);
-  if (type === 'text' && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
-  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  // A restored backup can hold any text in a field that should be a number or a date.
+  const plain = typeof v === 'number' || (type === 'number' && /^[-+]?\d+(\.\d+)?$/.test(s));
+  if (!plain && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  // Some countries' programs split on semicolons, which could leave a formula at a cell's start.
+  return /[",;\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 
 /** CSV with a byte-order mark and CRLF line ends, as Excel expects. */

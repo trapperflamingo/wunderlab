@@ -439,7 +439,7 @@ describe("someone's own spreadsheet", () => {
       id: 'inv_1',
       unit: 'kg',
       stock_qty: 45.3592,
-      cost_per_unit: 2.2046,
+      cost_per_unit: 2.20462262,
     });
     const q = planImport(
       [

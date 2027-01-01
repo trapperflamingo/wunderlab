@@ -249,8 +249,14 @@ impl Store {
                WHERE store = 'trash' AND json_extract(body, '$.store') = 'photos'",
         )?;
         let rows = q.query_map([], |r| r.get::<_, Option<String>>(0))?;
-        for name in rows.flatten().flatten() {
-            used.insert(name);
+        for name in rows {
+            match name {
+                Ok(name) => used.extend(name),
+                // A photo without a proper file name.
+                Err(rusqlite::Error::InvalidColumnType(..)) => {}
+                // Stopping here unnoticed would make the rest look unused, and they'd be deleted.
+                Err(e) => return Err(e),
+            }
         }
         Ok(used)
     }
@@ -396,6 +402,16 @@ mod tests {
         s.put("trash", &json!({"id": "notes.n", "store": "notes", "record": {"id": "n", "photo_file": "pc.jpg"}})).unwrap();
         let used = s.photo_files_in_use().unwrap();
         assert!(used.contains("pa.jpg") && used.contains("pb.jpg") && !used.contains("pc.jpg"));
+    }
+
+    #[test]
+    fn an_unreadable_photo_record_is_not_taken_for_an_unused_photo() {
+        let mut s = temp();
+        s.put("photos", &json!({"id": "p1", "photo_file": "pa.jpg"})).unwrap();
+        s.put("photos", &json!({"id": "p2", "photo_file": 5})).unwrap();
+        assert_eq!(s.photo_files_in_use().unwrap().len(), 1, "a wrong name is passed over");
+        s.conn.execute("UPDATE records SET body = '{broken' WHERE id = 'p2'", []).unwrap();
+        assert!(s.photo_files_in_use().is_err());
     }
 
     #[test]

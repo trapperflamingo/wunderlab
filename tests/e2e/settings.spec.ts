@@ -178,7 +178,9 @@ test("a lab's reminder rules and code pattern shape the next batch", async ({ br
   await tap(desk, '[data-action=open-batch-create]');
   await desk.locator('#bat-strain').selectOption('str_poblu');
   await desk.locator('#bat-stage').selectOption('grain');
-  const yymm = new Date().toISOString().slice(2, 4) + new Date().toISOString().slice(5, 7);
+  // The person's own date, as the app uses: late in the evening UTC is a day ahead.
+  const now = new Date();
+  const yymm = String(now.getFullYear()).slice(2) + String(now.getMonth() + 1).padStart(2, '0');
   await expect(desk.locator('#bat-code')).toHaveValue('PO-BLU-' + yymm + '-001');
   await tap(desk, '#bat-submit-btn');
   await expect.poll(() => records(host, 'batches').length).toBe(11);
@@ -198,7 +200,7 @@ test("a lab's reminder rules and code pattern shape the next batch", async ({ br
     ]);
   const look = records(host, 'tasks').find((t) => t.batch_id === b.id && t.title.startsWith('Look over'));
   const day2 = new Date(Date.parse(b.created_at.slice(0, 10)) + 2 * 86400000).toISOString().slice(0, 10);
-  expect(look.due >= day2 || look.due === new Date().toISOString().slice(0, 10)).toBe(true);
+  expect(look.due >= day2 || look.due === now.toLocaleDateString('sv')).toBe(true);
 });
 
 test('a lab can add its own fields, fill them in, and group results by them', async ({ browser, baseURL }) => {

@@ -17,7 +17,8 @@ export interface SheetData {
 const MAX_ROWS = 20000;
 const MAX_COLS = 200;
 /** A workbook that unpacks to more than this isn't a lab's records. */
-const MAX_UNPACKED = 150 * 1024 * 1024;
+const MAX_UNPACKED = 60 * 1024 * 1024;
+const MAX_SHEETS = 50;
 
 /** A problem to show as it is. */
 class SheetError extends Error {}
@@ -51,7 +52,7 @@ function parseXml(files: Record<string, Uint8Array>, path: string): Document | n
   const bytes = files[path];
   if (!bytes) return null;
   const text = strFromU8(bytes);
-  if (/<!DOCTYPE/i.test(text.slice(0, 2000))) throw new SheetError('This workbook could not be read.');
+  if (/<!DOCTYPE/i.test(text)) throw new SheetError('This workbook could not be read.');
   const doc = new DOMParser().parseFromString(text, 'application/xml');
   if (doc.getElementsByTagName('parsererror').length) throw new SheetError('This workbook is damaged.');
   return doc;
@@ -70,6 +71,7 @@ const BUILT_IN_DATES = new Set([14, 15, 16, 17, 22, 27, 28, 29, 30, 31, 34, 35, 
 /** Whether a number format shows a date (not only a time of day). */
 export function isDateFormat(code: string): boolean {
   const bare = code
+    .slice(0, 200)
     .replace(/"[^"]*"|\\.|_.|\*./g, '')
     .replace(/\[(?!h|m|s)[^\]]*\]/gi, '')
     .split(';')[0];
@@ -174,10 +176,16 @@ function readXlsx(bytes: Uint8Array): SheetData[] {
   const dates = dateStyles(parseXml(files, 'xl/styles.xml'));
   const from1904 = /^(1|true)$/.test(tags(wb, 'workbookPr')[0]?.getAttribute('date1904') || '');
   const out: SheetData[] = [];
-  for (const s of tags(wb, 'sheet')) {
+  const sheets = tags(wb, 'sheet');
+  if (sheets.length > MAX_SHEETS) throw new SheetError('This workbook has more than ' + MAX_SHEETS + ' sheets.');
+  const read = new Set<string>();
+  for (const s of sheets) {
     if (/hidden/i.test(s.getAttribute('state') || '')) continue;
     const id = Array.from(s.attributes).find((a) => a.localName === 'id' && a.name !== 'id')?.value || '';
-    const doc = parseXml(files, rels.get(id) || '');
+    const part = rels.get(id) || '';
+    if (read.has(part)) continue; // each has its own; the same one again is no real workbook
+    read.add(part);
+    const doc = parseXml(files, part);
     if (doc && tags(doc, 'sheetData').length)
       out.push({ name: s.getAttribute('name') || 'Sheet', rows: readSheetXml(doc, strings, dates, from1904) });
   }

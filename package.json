@@ -1,14 +1,14 @@
 {
   "name": "wunderlab-app",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Mushroom cultivation lab tracker",
   "scripts": {
     "test": "vitest run",
     "dev": "vite",
-    "build": "tsc -p . && vite build",
+    "build": "tsc -p . && vite build && node tools/notices.mjs",
     "typecheck": "tsc -p . && tsc -p tsconfig.strict.json",
-    "test:e2e": "vite build && playwright test",
+    "test:e2e": "vite build && node tools/notices.mjs && playwright test",
     "format": "prettier --write ."
   },
   "keywords": [],

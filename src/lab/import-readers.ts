@@ -23,7 +23,7 @@ const strain: RowReader = (run, row, out, id, seen) => {
   const sp = row.text('species', 120);
   if (!code && !sp) return 'It has neither a code nor a run.species.';
   const was = run.strains.byId(id) || run.strains.find(code) || (!code ? run.species.get(low(sp)) || null : null);
-  if (!code) code = was?.strain_code || makeStrainCode(sp, (c) => !!run.strains.find(c));
+  if (!code) code = was?.strain_code || makeStrainCode(sp, (c) => !!run.strains.find(c), run.lastCode);
   out.title = code;
   const dupe = run.again(seen, low(code), out.row);
   if (dupe) return dupe;
@@ -305,7 +305,12 @@ const stockItem: RowReader = (run, row, out, id, seen) => {
   d.set('category', row.choice('category', !was) || undefined, 'Category');
   d.set('stock_qty', round(conv(row.number('qty'))), 'In stock', slack);
   d.set('reorder_threshold', round(conv(row.number('reorder'))), 'Reorder at', slack);
-  d.set('cost_per_unit', cost === undefined ? undefined : round(cost / (conv(1) || 1)), 'Cost per unit', 0.00005);
+  d.set(
+    'cost_per_unit',
+    cost === undefined ? undefined : Number((cost / (conv(1) || 1)).toFixed(8)),
+    'Cost per unit',
+    1e-7,
+  );
   run.finish(out, d, 'inventory_items', () => run.stock.add(d.rec));
 };
 

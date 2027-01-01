@@ -1,10 +1,11 @@
+import { editTime } from '../core/edit-time';
 import { noteProblem } from '../core/problems';
 import { ALL_STORES } from '../core/types';
 import type { BaseRecord, InventoryItem, LabData, StoreName } from '../core/types';
 import { markChanged } from './changes';
 import { Memory, ownCopy } from './memory';
 import { Persist, memStorage, persistCall } from './persist-bridge';
-import { CLOCK_SLACK_MS, scrubList } from './sanitize';
+import { scrubList } from './sanitize';
 import { planStock, stockNow } from './stock';
 import { Undo } from './undo';
 import { currentLab, refuseWrite } from './lab-access';
@@ -12,12 +13,6 @@ import { currentLab, refuseWrite } from './lab-access';
 // All lab records, held in memory and copied to the platform's storage.
 export const STORES: StoreName[] = ALL_STORES;
 export const SEEDED_KEY = 'wunderlab_seeded_v2';
-/** Now, but always later than the record's last edit, even if the clock was set back since. */
-export function editTime(last?: string): string {
-  const now = Date.now();
-  const before = Date.parse(last || '') || 0;
-  return new Date(before >= now && before < now + CLOCK_SLACK_MS ? before + 1 : now).toISOString();
-}
 
 export const StoreDB = {
   _initP: null as Promise<void> | null,
@@ -77,7 +72,6 @@ export const StoreDB = {
     // fresh edit time so it counts as the newest edit when devices sync.
     if (storeName === 'inventory_items' && !Undo.applying) {
       const plan = planStock(item as unknown as InventoryItem);
-      for (const id of plan.drop) await this.delete('stock_log', id);
       if (plan.log) await this.put('stock_log', plan.log);
       item = plan.item as unknown as T;
     }
@@ -123,6 +117,11 @@ export const StoreDB = {
     await this.init();
     if (refuseWrite()) return;
     const gone = this.list(storeName).find((x) => x.id === id);
+    if (gone && storeName === 'stock_log' && Undo.applying) {
+      // Undone, but kept at nothing: an older copy of it can't come back by a merge.
+      await this.put('stock_log', { ...gone, delta: 0, updated_at: new Date().toISOString() } as BaseRecord);
+      return;
+    }
     if (gone && storeName !== 'trash' && storeName !== 'stock_log') {
       // Undoing a new record also deletes it. That is noted too, so a transfer
       // file can't bring it back, but it is hidden from Recently deleted.

@@ -86,7 +86,8 @@ export async function takeFile(file: File): Promise<void> {
     if (work.sheets.length === 1) work.open.add(0);
     work.step = 'match';
   } catch (e) {
-    noteProblem('file', 'A spreadsheet could not be read', e);
+    // Without the sheet's name, which the message gives the person.
+    noteProblem('file', 'A spreadsheet could not be read', errorText(e).replace(/^".*" has more/s, 'A sheet has more'));
     work.problem = errorText(e);
   }
   drawImport();

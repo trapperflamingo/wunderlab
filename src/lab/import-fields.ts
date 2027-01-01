@@ -16,8 +16,11 @@ const COMPUTED: Partial<Record<ImportTarget, string[]>> = {
 const NOT_IMPORTED = /^(reminders|recipes|notes|summary)$/i;
 export const ID_HEADER = 'WunderLab ID';
 
+/** Headings longer than this are text, and slow to match. */
+const HEADING = 120;
 const norm = (s: string) =>
   s
+    .slice(0, HEADING)
     .toLowerCase()
     .replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')
     .replace(/%/g, ' ')
@@ -26,6 +29,7 @@ const norm = (s: string) =>
 
 /** The unit a heading gives: "Wet weight (oz)", "Dry wt [grams]", "weight g". */
 export function headerUnit(header: string): string | null {
+  header = header.slice(0, HEADING);
   const inside = /[([]([^)\]]+)[)\]]/.exec(header);
   if (inside) return unitWord(inside[1]);
   const words = header.trim().split(/[\s_]+/);

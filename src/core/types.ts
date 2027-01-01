@@ -41,8 +41,10 @@ export interface InventoryItem extends BaseRecord {
   category: string;
   /** Shown amount; worked out from base_qty plus the stock log. */
   stock_qty: number;
-  /** Amount when stock logging started. */
+  /** Amount when it was last counted afresh: when added, or when its unit changed. */
   base_qty?: number;
+  /** When that was. Log entries up to then no longer count. */
+  base_at?: ISOTime;
   unit: string;
   cost_per_unit?: number;
   reorder_threshold?: number;
@@ -180,6 +182,8 @@ export interface Recipe extends BaseRecord {
 export interface StockEntry extends BaseRecord {
   item_id: string;
   delta: number;
+  /** The unit delta is in; missing on older entries, which are in the item's. */
+  unit?: string;
   at: ISOTime;
   /** Set on a carried-forward entry: it replaces every earlier entry for the item before this time. */
   rolled_before?: ISOTime;

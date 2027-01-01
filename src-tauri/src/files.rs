@@ -190,17 +190,38 @@ fn write_whole(path: &Path, bytes: &[u8]) -> Result<(), String> {
     })
 }
 
-/// Copies the photos in use that `to` doesn't have yet.
+/// Copies the photos in use that `to` doesn't have yet. Of two different ones
+/// the larger stays: the other is a small preview, or was cut short.
 fn copy_photos(from: &Path, to: &Path, in_use: &HashSet<String>) -> Result<(), String> {
     std::fs::create_dir_all(to).map_err(err)?;
     for name in in_use.iter().filter(|n| safe_name(n)) {
         let Ok(have) = std::fs::metadata(from.join(name)) else { continue };
-        if std::fs::metadata(to.join(name)).is_ok_and(|m| m.len() == have.len()) {
+        if std::fs::metadata(to.join(name)).is_ok_and(|m| m.len() >= have.len()) {
             continue;
         }
         write_whole(&to.join(name), &std::fs::read(from.join(name)).map_err(err)?)?;
     }
     Ok(())
+}
+
+/// When a backup was made, by its name: wunderlab-auto-2026-12-31-094500-manual.json.
+/// File times change when a folder is copied or synced.
+fn made(name: &str) -> &str {
+    name.get(15..32).unwrap_or_default()
+}
+
+/// The backups to remove now that `new` is written: the oldest beyond `keep`,
+/// counting safety backups (before a restore) apart, so they don't push out the
+/// others. Never `new` itself, and at most two at a time, so picking a folder
+/// that holds more doesn't clear it out. One dated after `new` was made with a
+/// wrong clock and counts as the oldest.
+fn too_many(names: Vec<String>, new: &str, keep: usize) -> Vec<String> {
+    let safety = |n: &str| n.contains("-before-");
+    let mut others: Vec<String> = names.into_iter().filter(|n| n != new && safety(n) == safety(new)).collect();
+    others.sort_by_key(|n| (made(n) <= made(new), made(n).to_string()));
+    let extra = (others.len() + 1).saturating_sub(keep.max(1)).min(2);
+    others.truncate(extra);
+    others
 }
 
 /// Removes backed-up photos that none of the remaining backups name. If a
@@ -239,9 +260,12 @@ fn bring_photos(here: &Path, folders: &[PathBuf], names: Vec<String>) -> Vec<Str
             if !safe_name(name) {
                 return true;
             }
-            let found = here.join(name).exists()
-                || folders.iter().any(|f| std::fs::read(f.join(name)).is_ok_and(|b| write_whole(&here.join(name), &b).is_ok()));
-            !found
+            // The largest there is: after a restore without them, this computer has small previews.
+            let size = |p: &Path| std::fs::metadata(p).map_or(0, |m| m.len());
+            let have = size(&here.join(name));
+            let best = folders.iter().map(|f| f.join(name)).max_by_key(|p| size(p)).filter(|p| size(p) > have);
+            let brought = best.is_some_and(|p| std::fs::read(p).is_ok_and(|b| write_whole(&here.join(name), &b).is_ok()));
+            have == 0 && !brought
         })
         .collect()
 }
@@ -254,16 +278,19 @@ pub async fn backup_write(state: tauri::State<'_, AppState>, folder: String, nam
     let dir = resolve_folder(&state, &folder)?;
     std::fs::create_dir_all(&dir).map_err(err)?;
     // Photos first, so a finished backup never names a picture that isn't there.
-    let in_use = state.store.lock().map_err(err)?.photo_files_in_use().map_err(err)?;
-    copy_photos(&state.data_dir.join("photos"), &dir.join(BACKUP_PHOTOS), &in_use)?;
+    // If the list can't be read, the records are still worth saving.
+    let in_use = state.store.lock().map_err(err)?.photo_files_in_use();
+    if let Ok(in_use) = &in_use {
+        copy_photos(&state.data_dir.join("photos"), &dir.join(BACKUP_PHOTOS), in_use)?;
+    }
     let path = dir.join(&name);
     write_whole(&path, text.as_bytes())?;
     // After damage to the lab, every backup is kept until the person has dealt with it.
-    let keep = if damaged(&state)? { usize::MAX } else { keep.max(1) };
     let mut removed = false;
-    for old in list_in(&dir).into_iter().skip(keep) {
-        if let Some(p) = old["path"].as_str() {
-            removed |= std::fs::remove_file(p).is_ok();
+    if in_use.is_ok() && !damaged(&state)? {
+        let names = list_in(&dir).iter().filter_map(|b| b["name"].as_str().map(String::from)).collect();
+        for old in too_many(names, &name, keep) {
+            removed |= std::fs::remove_file(dir.join(old)).is_ok();
         }
     }
     if removed {
@@ -352,6 +379,44 @@ mod tests {
     #[test]
     fn photo_names_stay_the_same_across_versions() {
         assert_eq!(photo_name("pho_1", "jpg"), "paa09269960144f45a2f5dfcc4e8bc1c2.jpg");
+    }
+
+    #[test]
+    fn old_backups_go_two_at_a_time_and_never_the_new_one() {
+        let b = |stamp: &str, why: &str| format!("wunderlab-auto-{stamp}{why}.json");
+        let days = |n: usize| (1..=n).map(|d| b(&format!("2026-11-{d:02}-090000"), "")).collect::<Vec<_>>();
+        let new = b("2026-12-31-090000", "");
+        let all = |mut v: Vec<String>| { v.push(new.clone()); v };
+        assert!(too_many(all(days(9)), &new, 10).is_empty());
+        assert_eq!(too_many(all(days(10)), &new, 10), [b("2026-11-01-090000", "")]);
+        // A folder picked again with 30 in it keeps nearly all of them.
+        assert_eq!(too_many(all(days(30)), &new, 10), [b("2026-11-01-090000", ""), b("2026-11-02-090000", "")]);
+        // Safety backups have their own count.
+        let safe = b("2026-12-31-100000", "-before-restore");
+        let mut with_safe = days(10);
+        with_safe.push(safe.clone());
+        assert!(too_many(with_safe, &safe, 10).is_empty());
+        // Ten made while the clock was a year ahead: they go first, not the new one.
+        let ahead: Vec<String> = (1..=10).map(|d| b(&format!("2027-12-{d:02}-090000"), "")).collect();
+        let gone = too_many(all(ahead), &new, 10);
+        assert_eq!(gone, [b("2027-12-01-090000", "")]);
+    }
+
+    #[test]
+    fn a_small_preview_never_replaces_the_full_photo() {
+        let root = std::env::temp_dir().join(format!("wl-preview-{}", crate::random_hex(6)));
+        let (here, there) = (root.join("photos"), root.join("usb"));
+        for d in [&here, &there] { std::fs::create_dir_all(d).unwrap(); }
+        let used = HashSet::from(["pa.jpg".to_string()]);
+        // Restored before the folder was known, so this computer has the preview only.
+        std::fs::write(here.join("pa.jpg"), [1u8; 9]).unwrap();
+        std::fs::write(there.join("pa.jpg"), [2u8; 300]).unwrap();
+        copy_photos(&here, &there, &used).unwrap();
+        assert_eq!(std::fs::read(there.join("pa.jpg")).unwrap().len(), 300);
+        // Picking the folder brings the full one back.
+        assert!(bring_photos(&here, std::slice::from_ref(&there), vec!["pa.jpg".into()]).is_empty());
+        assert_eq!(std::fs::read(here.join("pa.jpg")).unwrap().len(), 300);
+        std::fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]

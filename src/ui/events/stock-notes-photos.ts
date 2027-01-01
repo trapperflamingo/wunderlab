@@ -3,6 +3,7 @@ import { stockDeleteImpact } from '../../lab/delete-impact';
 import { onActions } from '../actions';
 import { loadState } from '../../data/load';
 import { getInventory, getNote } from '../../data/lookups';
+import { stockRound } from '../../data/stock';
 import { StoreDB } from '../../data/store';
 import { closeModal, showConfirm, showToast } from '../feedback';
 import { renderView } from '../render';
@@ -24,7 +25,7 @@ onActions('click', {
     if (!item) return;
     // ± buttons count in the item's own unit.
     const delta = Number(el.getAttribute('data-delta')) || 0;
-    item.stock_qty = Math.max(0, Number((Number(item.stock_qty) + delta).toFixed(4)));
+    item.stock_qty = Math.max(0, stockRound(Number(item.stock_qty) + delta));
     await StoreDB.put('inventory_items', item);
     await loadState();
     renderView();

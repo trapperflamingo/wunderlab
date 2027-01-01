@@ -5,12 +5,13 @@ import { customTypedBoxes, readCustomInputs } from '../custom-fields-ui';
 import { onActions, onForms } from '../actions';
 import { noteBatchUsed } from '../../lab/recent';
 import { byId } from '../dom';
+import { convertAmount } from '../../core/cell-values';
 import { todayISO } from '../../core/format';
 import { uid } from '../../core/ids';
 import { onBatchMilestone } from '../../lab/tasks';
 import { ensureTimeline } from '../../lab/timeline';
 import { loadState } from '../../data/load';
-import { getBatch, getNote, getPhoto } from '../../data/lookups';
+import { getBatch, getInventory, getNote, getPhoto } from '../../data/lookups';
 import { StoreDB } from '../../data/store';
 import { Undo } from '../../data/undo';
 import { closeConfirm, closeModal, showProblem, showToast, runUndo } from '../feedback';
@@ -25,6 +26,21 @@ import { view } from '../view';
 import { atRiskNote } from '../risk-ui';
 
 onActions('change', {
+  // A new unit converts what is in the form: 500 g becomes 0.5 kg, and the price per unit follows.
+  'inv-unit': async (el) => {
+    const was = el.getAttribute('data-was') || '';
+    const one = convertAmount(1, was, el.value);
+    el.setAttribute('data-was', el.value);
+    if (Number.isNaN(one)) return;
+    for (const [box, times] of [
+      ['inv-qty', one],
+      ['inv-reorder', one],
+      ['inv-cost', 1 / one],
+    ] as const) {
+      const n = Number(byId(box).value);
+      if (byId(box).value !== '' && Number.isFinite(n)) byId(box).value = String(Number((n * times).toPrecision(9)));
+    }
+  },
   'filter-harvest-strain': async (el, ev, action) => {
     view.harvestStrainFilter = el.value;
     renderView();
@@ -249,14 +265,22 @@ onForms({
   },
   inventory: async (form, ev, formType) => {
     const id = form.getAttribute('data-id') || uid('inv');
+    const ex = getInventory(id);
+    // A box left alone keeps the exact amount behind its rounded number.
+    const amount = (box: string, kept: number | undefined) => {
+      const el = byId(box);
+      const same = ex && el.value === el.defaultValue && byId('inv-unit').value === ex.unit;
+      return same ? Number(kept) || 0 : Math.max(0, Number(el.value) || 0);
+    };
     await StoreDB.put('inventory_items', {
+      ...ex,
       id: id,
       name: byId('inv-name').value.trim(),
       category: byId('inv-cat').value,
-      stock_qty: Math.max(0, Number(byId('inv-qty').value) || 0),
+      stock_qty: amount('inv-qty', ex?.stock_qty),
       unit: byId('inv-unit').value,
-      cost_per_unit: Math.max(0, Number(byId('inv-cost').value) || 0),
-      reorder_threshold: Math.max(0, Number(byId('inv-reorder').value) || 0),
+      cost_per_unit: amount('inv-cost', ex?.cost_per_unit),
+      reorder_threshold: amount('inv-reorder', ex?.reorder_threshold),
     });
     closeModal();
     await loadState();

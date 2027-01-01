@@ -9,6 +9,7 @@ import { flag, html, type SafeHtml } from '../html';
 import { drawScreen } from '../draw';
 import { fmtNum, isImperial, stockAmounts } from '../../lab/units';
 import { getInventory } from '../../data/lookups';
+import { stockRound } from '../../data/stock';
 import { openModal } from '../feedback';
 import { svg } from '../icons';
 import { state } from '../../data/state';
@@ -38,7 +39,7 @@ function stockRow(item: InventoryItem): SafeHtml {
         >${adj(item.id, '1', 'btn-emerald-soft')}${adj(item.id, '5', 'btn-emerald-soft')}
       </div>
     </td>
-    <td class="u-muted">$${d.cost_per_unit.toFixed(2)} / ${d.unit}</td>
+    <td class="u-muted">$${unitPrice(d.cost_per_unit)} / ${d.unit}</td>
     <td><strong>$${totalVal}</strong></td>
     <td class="u-muted">${fmtNum(d.reorder_threshold, 1)} ${d.unit}</td>
     <td class="text-right">
@@ -127,6 +128,8 @@ export function renderInventory(el: HTMLInputElement) {
     </div>`,
   );
 }
+/** A price per gram can be a fraction of a cent: $0.004, not $0.00. */
+const unitPrice = (n: number): string => (n > 0 && n < 0.1 ? String(Number(n.toPrecision(3))) : n.toFixed(2));
 export function openInventoryModal(itemId: string | null | undefined) {
   const imp = isImperial();
   const ex = itemId ? getInventory(itemId) : null;
@@ -158,16 +161,16 @@ export function openInventoryModal(itemId: string | null | undefined) {
               id="inv-qty"
               type="number"
               inputmode="decimal"
-              step="0.01"
+              step="any"
               min="0"
               required
               class="input"
-              value="${d ? Number(d.stock_qty.toFixed(2)) : 0}"
+              value="${d ? Number(d.stock_qty.toFixed(4)) : 0}"
             />
           </div>
           <div>
             <label class="field-label" for="inv-unit">Unit</label
-            ><select id="inv-unit" class="select">
+            ><select id="inv-unit" class="select" data-action="inv-unit" data-was="${curUnit}">
               ${units.map((u) => html`<option value="${u}" ${flag(u === curUnit, 'selected')}>${u}</option>`)}
             </select>
           </div>
@@ -177,10 +180,10 @@ export function openInventoryModal(itemId: string | null | undefined) {
               id="inv-cost"
               type="number"
               inputmode="decimal"
-              step="0.01"
+              step="any"
               min="0"
               class="input"
-              value="${d ? Number(d.cost_per_unit.toFixed(2)) : 0}"
+              value="${d ? stockRound(d.cost_per_unit) : 0}"
             />
           </div>
           <div>
@@ -189,10 +192,10 @@ export function openInventoryModal(itemId: string | null | undefined) {
               id="inv-reorder"
               type="number"
               inputmode="decimal"
-              step="0.01"
+              step="any"
               min="0"
               class="input"
-              value="${d ? Number(d.reorder_threshold.toFixed(2)) : 10}"
+              value="${d ? Number(d.reorder_threshold.toFixed(4)) : 10}"
             />
           </div>
         </div>

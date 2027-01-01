@@ -38,8 +38,14 @@ tests/
   (Wi-Fi sync or a transfer file), the newer one wins. A deletion counts as an
   edit at the time it was deleted. See `src/core/merge.ts` and
   `src-tauri/src/store.rs`.
-- **Stock is a starting amount plus a log of changes**, so changes made on two
-  devices both count.
+- **Stock is a starting amount plus a log of changes** (`data/stock.ts`), so
+  changes made on two devices both count. Each entry names its unit. Changing an
+  item's unit counts it afresh: `base_at` says when, and entries up to then no
+  longer count. Undoing a use leaves its entry at 0. Neither deletes entries, or
+  a merge with an older copy would bring them back.
+- **A recipe keeps the unit it was written in.** `recipeNeeds()` converts to the
+  stock item's unit; when the two don't convert (grams and bags) nothing is taken
+  and the screens say so.
 - **Deleted records go to Recently deleted** (`trash`), which also tells other
   devices about the deletion. After 60 days an entry keeps only the fact of
   the deletion (`pruned`), so an old transfer file still can't bring the
@@ -159,7 +165,8 @@ message)` instead of showing a pop-up. Settings rows draw theirs with
   lists inside a record too, so changing a loaded batch's timeline never
   changes the stored one. Undo depends on this.
 - **One desktop window.** `tauri-plugin-single-instance` brings the open window
-  forward instead: two would overwrite each other's changes.
+  forward instead: two would overwrite each other's changes. Where it can't (no
+  session bus), a lock on `in-use.lock` in the data folder stops the second.
 
 ## Automatic backups on the desktop
 
@@ -168,8 +175,15 @@ kept once, in `wunderlab-photos` beside the backup files, and removed when no
 remaining backup names them (`src-tauri/src/files.rs`). Before a restore,
 `Persist.findPhotos()` brings back lost files from any backup folder chosen in
 the app. A photo found nowhere keeps the picture the lab has, or its small
-preview, and the message says how many. A backup exported by hand holds the
-photos themselves.
+preview, and the message says how many; picking the folder the file came from
+then brings the full ones back (`lookForPhotos()`). Of two different copies of a
+photo the larger one always stays. A backup exported by hand holds the photos
+themselves, or the preview of one that is missing.
+
+**Which backups go** (`too_many()` in `files.rs`): the oldest over the limit, by
+the date in the name, safety backups counted apart, at most two at a time, never
+the one just written. One dated later than that was made with a wrong clock and
+goes first. A last backup dated ahead counts as due.
 
 ## Damage, restores and closing
 
@@ -186,6 +200,15 @@ photos themselves.
   hosted storage saves the new records before it removes old ones. Without a
   safety backup the person is asked first. Delete lab data makes a safety
   backup too, where automatic backups exist.
+- **Merging a file** says beforehand what it adds, updates and deletes and which
+  lab settings it replaces (`mergeEffect()`), and makes a safety backup first
+  unless it only adds. During a restore the screen takes no presses or keys
+  (`lock` in `withWait()`).
+- **A save that fails** on the desktop is tried again every 15 seconds and after
+  the next one that works (`platform/desktop/write-queue.ts`), never over a newer
+  copy.
+- **Nothing is cleared for its age** (Recently deleted, old stock entries) unless
+  something was edited since: the clock may have jumped ahead.
 - **Changes from a phone** are read in with `settledReader()`
   (`platform/desktop/settled-read.ts`): a reading during which something was
   edited here is thrown away and made again, or that edit would be lost.
@@ -211,7 +234,8 @@ automatic check that fails is silent and tried again within the hour. The web
 version has no such check (`Persist.newestVersion` is missing there).
 
 Releases are built by `.github/workflows/release.yml`; see
-[RELEASING.md](RELEASING.md).
+[RELEASING.md](RELEASING.md). Every build writes `licenses.txt`
+(`tools/notices.mjs`), which About shows without internet.
 
 ## Problem log
 
@@ -553,7 +577,8 @@ file, match its columns, check the result (`ui/screens/import-modal.ts`,
 `ui/events/import.ts`, actions `imp-*`).
 
 - **Reading** (`core/sheet-read.ts`): .xlsx and .csv become plain cells.
-  Limits: 20,000 rows, 200 columns, 150 MB unpacked. Hidden sheets are
+  Limits: 20,000 rows, 200 columns, 50 sheets, 60 MB unpacked, and long text is
+  cut before any pattern looks at it. Hidden sheets are
   skipped; .xls, .ods and damaged files get a plain message.
 - **Values** (`core/cell-values.ts`): amounts with units, decimal commas,
   dates in several orders, yes/no.

@@ -17,7 +17,7 @@ export function renderMarkdown(text: unknown, noteId: string): SafeHtml {
       .replace(/`(.+?)`/g, '<code>$1</code>');
 
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i].replace(/\s+$/, '');
+    const line = lines[i].trimEnd();
     const taskM = line.match(/^\s*-\s+\[([ xX])\]\s+(.*)$/);
     const bulletM = line.match(/^\s*[-*]\s+(.*)$/);
 

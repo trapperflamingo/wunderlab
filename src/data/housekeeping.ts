@@ -9,9 +9,10 @@
 //   fixed by item and month, so two devices doing this produce the same entry.
 //   Entries for items that no longer exist (and can't be restored) go.
 import { noteProblem } from '../core/problems';
-import type { StockEntry, TrashEntry } from '../core/types';
+import type { InventoryItem, StockEntry, TrashEntry } from '../core/types';
 import { feature, Persist, safeStorage } from './persist-bridge';
-import { StoreDB } from './store';
+import { STORES, StoreDB } from './store';
+import { entryAmount, stockRound } from './stock';
 import { Undo } from './undo';
 import { refuseWrite } from './lab-access';
 import { localDateISO } from '../core/format';
@@ -35,14 +36,14 @@ export function stockCutoff(now: Date, months = STOCK_MONTHS): string {
 /** What to change in the stock log; pure, so it can be tested on its own. */
 export function planStockRollup(
   log: StockEntry[],
-  itemIds: Set<string>,
+  items: Map<string, InventoryItem>,
   cutoff: string,
 ): { add: StockEntry[]; remove: string[] } {
   const add: StockEntry[] = [];
   const remove: string[] = [];
   const byItem = new Map<string, StockEntry[]>();
   for (const e of log) {
-    if (!itemIds.has(e.item_id)) {
+    if (!items.has(e.item_id)) {
       remove.push(e.id);
       continue;
     }
@@ -50,14 +51,20 @@ export function planStockRollup(
     if (old) byItem.set(e.item_id, [...(byItem.get(e.item_id) || []), e]);
   }
   const month = cutoff.slice(0, 7);
-  for (const [item, old] of byItem) {
+  for (const [item, all] of byItem) {
+    const rec = items.get(item)!;
+    // From before the item was last counted afresh: in its starting amount already.
+    const old = all.filter((e) => !rec.base_at || (e.rolled_before || e.at || '') > rec.base_at);
+    for (const e of all) if (!old.includes(e)) remove.push(e.id);
+    if (!old.length) continue;
     // Already a single carried-forward entry up to this cutoff: nothing to do.
     if (old.length === 1 && old[0].rolled_before === cutoff) continue;
-    const delta = Number(old.reduce((t, e) => t + (Number(e.delta) || 0), 0).toFixed(4));
+    const delta = stockRound(old.reduce((t, e) => t + entryAmount(e, rec), 0));
     add.push({
       id: 'stk_roll_' + item + '_' + month,
       item_id: item,
       delta,
+      unit: rec.unit,
       at: new Date(Date.parse(cutoff) - 1).toISOString(),
       rolled_before: cutoff,
     } as StockEntry);
@@ -65,6 +72,13 @@ export function planStockRollup(
   }
   return { add, remove };
 }
+
+/**
+ * Whether anything was edited since then. If not, the clock may just have
+ * jumped ahead, and nothing should be cleared away for its age.
+ */
+const workedSince = (at: string): boolean =>
+  STORES.some((s) => StoreDB.list(s).some((r) => (r.updated_at || '') >= at));
 
 export async function runHousekeeping(now = new Date(), force = false): Promise<HousekeepingResult | null> {
   const today = localDateISO(now);
@@ -77,7 +91,7 @@ export async function runHousekeeping(now = new Date(), force = false): Promise<
     // Recently deleted.
     const cutoff = new Date(now.getTime() - TRASH_DAYS * 86400000).toISOString();
     const shrink = (StoreDB.list('trash') as TrashEntry[]).filter(
-      (t) => !t.pruned && (t.deleted_at || '') < cutoff && t.record,
+      (t) => workedSince(cutoff) && !t.pruned && (t.deleted_at || '') < cutoff && t.record,
     );
     if (shrink.length) {
       await StoreDB.bulkPut(
@@ -94,10 +108,13 @@ export async function runHousekeeping(now = new Date(), force = false): Promise<
     }
 
     // Stock log. Items still restorable from Recently deleted keep their log.
-    const items = new Set(StoreDB.list('inventory_items').map((i) => i.id));
+    const items = new Map((StoreDB.list('inventory_items') as InventoryItem[]).map((i) => [i.id, i]));
     for (const t of StoreDB.list('trash') as TrashEntry[])
-      if (t.store === 'inventory_items' && !t.pruned && t.record) items.add(t.record.id);
-    const plan = planStockRollup(StoreDB.list('stock_log') as StockEntry[], items, stockCutoff(now));
+      if (t.store === 'inventory_items' && !t.pruned && t.record && !items.has(t.record.id))
+        items.set(t.record.id, t.record as InventoryItem);
+    const before = stockCutoff(now);
+    const log = workedSince(before) ? (StoreDB.list('stock_log') as StockEntry[]) : [];
+    const plan = planStockRollup(log, items, before);
     if (plan.add.length) await StoreDB.bulkPut('stock_log', plan.add);
     for (const id of plan.remove) await StoreDB.delete('stock_log', id);
     res.stockRolled = plan.add.length;

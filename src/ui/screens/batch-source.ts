@@ -112,7 +112,9 @@ export function wireBatchSourceBlock(parent: Batch | null, getQty: () => number)
       ${joinHtml(
         needs.map((n: RecipeNeed) =>
           n.missing
-            ? html`<span class="u-red">missing item</span>`
+            ? html`<span class="u-red"
+                >${n.item ? n.item.name + ' not taken: the recipe uses ' + fmtQty(n.qty, n.unit) + ', stock is counted in ' + n.item.unit : 'missing item'}</span
+              >`
             : html`<span style="color:${n.short > 0 ? 'var(--amber-hi)' : 'var(--text)'}"
                 >${n.item.name}
                 ${fmtQty(n.qty, n.unit)}${n.short > 0 ? ' (only ' + fmtQty(Number(n.item.stock_qty) || 0, n.unit) + ' in stock)' : ''}</span

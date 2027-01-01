@@ -264,7 +264,7 @@ function stock(): Table {
       round(Number(i.stock_qty) || 0, 3),
       i.unit,
       i.reorder_threshold !== undefined ? round(Number(i.reorder_threshold) || 0, 3) : null,
-      i.cost_per_unit !== undefined ? round(Number(i.cost_per_unit) || 0, 4) : null,
+      i.cost_per_unit !== undefined ? round(Number(i.cost_per_unit) || 0, 8) : null,
       i.id,
     ]),
   };
@@ -341,7 +341,7 @@ function recipes(): Table {
       (r.ingredients || [])
         .map((x) => {
           const i = getInventory(x.item_id);
-          return round(Number(x.qty) || 0, 3) + ' ' + (i?.unit || x.unit || '') + ' ' + (i?.name || x.name || '');
+          return round(Number(x.qty) || 0, 3) + ' ' + (x.unit || i?.unit || '') + ' ' + (i?.name || x.name || '');
         })
         .map((t) => t.replace(/\s+/g, ' ').trim())
         .join('; '),

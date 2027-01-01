@@ -10,7 +10,8 @@ import { Persist, safeStorage, feature } from '../../data/persist-bridge';
 import { updateChrome } from '../chrome';
 import { closeModal, showConfirm, showProblem, showToast, runUndo } from '../feedback';
 import { openBackupsModal, readAutoBackup, restoreAutoBackup } from '../screens/auto-backup';
-import { applyRestore, exportBackup, openRestoreModal } from '../screens/backup';
+import { renderView } from '../render';
+import { applyRestore, exportBackup, lookForPhotos, openRestoreModal } from '../screens/backup';
 import { view } from '../view';
 
 onActions('click', {
@@ -50,8 +51,11 @@ onActions('click', {
       const dir = await feature('backupFiles', 'Backup to a folder').pickFolder();
       if (dir) {
         saveAutoSettings({ dir: dir });
+        // Before the backup, which copies this computer's photos there.
+        const looked = await lookForPhotos();
         await runAutoBackup('manual');
-        showToast('Backups now save to ' + dir);
+        showToast('Backups now save to ' + dir + (looked ? '. Looked there for full-size photos.' : ''));
+        renderView();
         openBackupsModal();
       }
     } catch (err) {
